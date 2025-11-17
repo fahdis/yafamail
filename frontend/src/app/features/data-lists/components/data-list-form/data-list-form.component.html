@@ -1,0 +1,97 @@
+<div class="max-w-4xl">
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+          {{ isEditMode ? 'Edit Data List' : 'Create Data List' }}
+        </h1>
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          {{ isEditMode ? 'Update data list configuration' : 'Add a new data list' }}
+        </p>
+      </div>
+
+      <app-card>
+        <form [formGroup]="listForm" (ngSubmit)="onSubmit()" class="space-y-6">
+          <app-input
+            formControlName="name"
+            label="List Name"
+            [required]="true"
+            [error]="getFieldError('name')"
+            placeholder="e.g., US Email List 2024"
+          ></app-input>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-select
+              formControlName="data_provider_id"
+              label="Data Provider"
+              [options]="providerOptions"
+              [required]="true"
+              [error]="getFieldError('data_provider_id')"
+            ></app-select>
+
+            <app-input
+              formControlName="isp_id"
+              label="ISP ID"
+              type="number"
+              [required]="true"
+              [error]="getFieldError('isp_id')"
+              placeholder="ISP identifier"
+            ></app-input>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="table_name"
+              label="Table Name"
+              [required]="true"
+              [error]="getFieldError('table_name')"
+              placeholder="e.g., us_emails_2024"
+            ></app-input>
+
+            <app-input
+              formControlName="table_schema"
+              label="Table Schema"
+              [required]="true"
+              [error]="getFieldError('table_schema')"
+              placeholder="e.g., public"
+            ></app-input>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="total_count"
+              label="Total Count"
+              type="number"
+              placeholder="0"
+            ></app-input>
+
+            <app-select
+              formControlName="encrypt_emails"
+              label="Encrypt Emails"
+              [options]="encryptOptions"
+            ></app-select>
+          </div>
+
+          <app-select
+            formControlName="status"
+            label="Status"
+            [options]="statusOptions"
+          ></app-select>
+
+          <div class="flex gap-3 pt-4">
+            <app-button
+              type="submit"
+              variant="primary"
+              [disabled]="listForm.invalid || loading"
+            >
+              {{ loading ? 'Saving...' : (isEditMode ? 'Update Data List' : 'Create Data List') }}
+            </app-button>
+            <app-button
+              type="button"
+              variant="outline"
+              (onClick)="cancel()"
+            >
+              Cancel
+            </app-button>
+          </div>
+        </form>
+      </app-card>
+    </div>

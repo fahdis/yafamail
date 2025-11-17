@@ -1,0 +1,59 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Domain Registrars</h1>
+    <app-button variant="primary" (onClick)="createRegistrar()">+ Add Registrar</app-button>
+  </div>
+
+  <app-card>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+          <tr>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Name</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Website</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Status</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Domains</th>
+            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
+          <tr *ngIf="loading">
+            <td colspan="5" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">Loading registrars...</td>
+          </tr>
+          <tr *ngIf="!loading && registrars.length === 0">
+            <td colspan="5" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">No registrars found</td>
+          </tr>
+          <tr *ngFor="let registrar of registrars" class="hover:bg-gray-50 dark:hover:bg-gray-800">
+            <td class="px-4 py-4 text-sm font-medium text-gray-900 dark:text-white">{{ registrar.name }}</td>
+            <td class="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">
+              <a *ngIf="registrar.website" [href]="registrar.website" target="_blank" class="text-primary-600 hover:underline">
+                {{ registrar.website }}
+              </a>
+              <span *ngIf="!registrar.website">-</span>
+            </td>
+            <td class="px-4 py-4">
+              <span [ngClass]="getStatusBadgeClass(registrar.status)" class="px-2 py-1 text-xs font-medium rounded-full">
+                {{ registrar.status }}
+              </span>
+            </td>
+            <td class="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{{ registrar.domain_count || 0 }}</td>
+            <td class="px-4 py-4 text-right">
+              <div class="flex justify-end gap-2">
+                <button (click)="editRegistrar(registrar.id)" class="text-primary-600 hover:text-primary-900 dark:text-primary-400" title="Edit">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </button>
+                <button (click)="deleteRegistrar(registrar)" class="text-red-600 hover:text-red-900 dark:text-red-400" title="Delete">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </app-card>
+</div>

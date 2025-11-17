@@ -1,0 +1,116 @@
+// Reusable SCSS Mixins
+
+@mixin focus-ring($color: var(--color-primary)) {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba($color, 0.3);
+}
+
+@mixin glassmorphism($opacity: 0.1, $blur: 10px) {
+  backdrop-filter: blur($blur);
+  background: rgba(255, 255, 255, $opacity);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+@mixin glassmorphism-dark($opacity: 0.1, $blur: 10px) {
+  backdrop-filter: blur($blur);
+  background: rgba(0, 0, 0, $opacity);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@mixin gradient-bg($gradient: var(--gradient-primary)) {
+  background: $gradient;
+}
+
+@mixin card {
+  @apply bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-100 dark:border-gray-700;
+  transition: all var(--transition-base);
+}
+
+@mixin card-glass {
+  @include glassmorphism;
+  @apply rounded-xl shadow-lg p-6;
+  transition: all var(--transition-base);
+}
+
+@mixin button-base {
+  @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium transition-all duration-200;
+  @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+
+  &:active::before {
+    width: 300px;
+    height: 300px;
+  }
+}
+
+@mixin button-gradient {
+  @include gradient-bg;
+  @apply text-white shadow-lg hover:shadow-xl transform hover:scale-105;
+  transition: all var(--transition-base);
+}
+
+@mixin input-base {
+  @apply w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg;
+  @apply bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100;
+  @apply focus:ring-2 focus:ring-primary-500 focus:border-transparent;
+  @apply transition-all duration-200 placeholder-gray-400 dark:placeholder-gray-500;
+  box-shadow: var(--shadow-sm);
+}
+
+@mixin floating-animation {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@mixin pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-glow {
+  from { box-shadow: 0 0 5px rgba(37, 99, 235, 0.3); }
+  to { box-shadow: 0 0 20px rgba(37, 99, 235, 0.6), 0 0 30px rgba(37, 99, 235, 0.4); }
+}
+
+@mixin slide-in-up {
+  animation: slide-in-up 0.5s ease-out;
+}
+
+@keyframes slide-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@mixin fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+

@@ -1,0 +1,245 @@
+<div class="space-y-6">
+  <!-- Modern Page Header -->
+  <div class="page-header-modern">
+    <div class="page-header-content">
+      <div class="flex items-center justify-between mb-3">
+        <!-- Left side: Icon and Text -->
+        <div class="flex items-center gap-4">
+          <div class="page-header-icon flex-shrink-0">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
+            </svg>
+          </div>
+
+          <div class="flex-1">
+            <h1 class="page-header-title !mb-1">Users</h1>
+            <p class="page-header-subtitle !mb-0">Manage system users</p>
+          </div>
+        </div>
+
+        <!-- Right side: Action Buttons -->
+        <div class="flex items-center gap-3">
+          <app-button variant="outline" (onClick)="toggleFilters()">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+            </svg>
+            {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+          </app-button>
+          <app-button variant="outline" (onClick)="exportUsers()">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Export
+          </app-button>
+          <app-button variant="primary" (onClick)="createUser()">
+            + Add User
+          </app-button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Panel -->
+  <app-card *ngIf="showFilters" class="mb-6">
+    <div class="space-y-4">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Advanced Filters</h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Status Filter -->
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select [(ngModel)]="filters.status" class="form-select">
+            <option [ngValue]="undefined">All</option>
+            <option value="Activated">Activated</option>
+            <option value="Inactivated">Inactivated</option>
+          </select>
+        </div>
+
+        <!-- Master Access Filter -->
+        <div class="form-group">
+          <label class="form-label">Master Access</label>
+          <select [(ngModel)]="filters.master_access" class="form-select">
+            <option [ngValue]="undefined">All</option>
+            <option value="Enabled">Enabled</option>
+            <option value="Disabled">Disabled</option>
+          </select>
+        </div>
+
+        <!-- Super User Filter -->
+        <div class="form-group">
+          <label class="form-label">Super User</label>
+          <select [(ngModel)]="filters.super_user" class="form-select">
+            <option [ngValue]="undefined">All</option>
+            <option [ngValue]="true">Yes</option>
+            <option [ngValue]="false">No</option>
+          </select>
+        </div>
+
+        <!-- Production ID Filter -->
+        <div class="form-group">
+          <label class="form-label">Production ID</label>
+          <input
+            type="number"
+            [(ngModel)]="filters.production_id"
+            class="form-input"
+            placeholder="Filter by production ID"
+          />
+        </div>
+      </div>
+
+      <!-- Filter Actions -->
+      <div class="flex gap-3 pt-2">
+        <app-button variant="primary" (onClick)="applyFilters()">
+          Apply Filters
+        </app-button>
+        <app-button variant="outline" (onClick)="clearFilters()">
+          Clear Filters
+        </app-button>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Bulk Actions Toolbar -->
+  <div
+    *ngIf="showBulkActions"
+    class="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4 flex items-center justify-between"
+  >
+    <div class="flex items-center gap-3">
+      <svg class="w-5 h-5 text-primary-600 dark:text-primary-400" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+      </svg>
+      <span class="font-medium text-primary-900 dark:text-primary-100">
+        {{ selectedUserIds.length }} user(s) selected
+      </span>
+    </div>
+    <div class="flex gap-2">
+      <app-button variant="success" size="sm" (onClick)="bulkActivate()">
+        Activate
+      </app-button>
+      <app-button variant="warning" size="sm" (onClick)="bulkInactivate()">
+        Inactivate
+      </app-button>
+      <app-button variant="danger" size="sm" (onClick)="bulkDelete()">
+        Delete
+      </app-button>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <app-card>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+          <tr>
+            <th class="px-4 py-3 text-left">
+              <input
+                type="checkbox"
+                [checked]="isAllSelected()"
+                (change)="toggleSelectAll($event)"
+                class="rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500"
+              />
+            </th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Avatar</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">ID</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Name</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Email</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Prod. ID</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Master Access</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Super User</th>
+            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
+          <tr *ngIf="loading">
+            <td colspan="10" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+              Loading users...
+            </td>
+          </tr>
+          <tr *ngIf="!loading && users.length === 0">
+            <td colspan="10" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+              No users found
+            </td>
+          </tr>
+          <tr *ngFor="let user of users" class="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+            <td class="px-4 py-4">
+              <input
+                type="checkbox"
+                [checked]="isSelected(user.id)"
+                (change)="toggleUserSelection(user.id, $event)"
+                class="rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500"
+              />
+            </td>
+            <td class="px-4 py-4">
+              <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
+                <img
+                  *ngIf="user.avatar_url"
+                  [src]="user.avatar_url"
+                  [alt]="user.first_name + ' ' + user.last_name"
+                  class="w-full h-full object-cover"
+                />
+                <svg
+                  *ngIf="!user.avatar_url"
+                  class="w-6 h-6 text-gray-400 dark:text-gray-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+              </div>
+            </td>
+            <td class="px-4 py-4 text-sm text-gray-900 dark:text-white">{{ user.id }}</td>
+            <td class="px-4 py-4 text-sm font-medium text-gray-900 dark:text-white">
+              {{ user.first_name }} {{ user.last_name }}
+            </td>
+            <td class="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{{ user.email }}</td>
+            <td class="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">
+              {{ user.production_id || '-' }}
+            </td>
+            <td class="px-4 py-4">
+              <span [ngClass]="getStatusBadgeClass(user.status)" class="px-2 py-1 text-xs font-medium rounded-full">
+                {{ user.status }}
+              </span>
+            </td>
+            <td class="px-4 py-4">
+              <span [ngClass]="getMasterAccessBadgeClass(user.master_access)" class="px-2 py-1 text-xs font-medium rounded-full">
+                {{ user.master_access }}
+              </span>
+            </td>
+            <td class="px-4 py-4">
+              <span *ngIf="user.super_user" class="px-2 py-1 text-xs font-medium rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+                Yes
+              </span>
+              <span *ngIf="!user.super_user" class="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400">
+                No
+              </span>
+            </td>
+            <td class="px-4 py-4 text-right">
+              <div class="flex justify-end gap-2">
+                <button
+                  (click)="editUser(user.id)"
+                  class="text-primary-600 hover:text-primary-900 dark:text-primary-400 dark:hover:text-primary-300"
+                  title="Edit"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </button>
+                <button
+                  (click)="deleteUser(user)"
+                  class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                  title="Delete"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </app-card>
+</div>

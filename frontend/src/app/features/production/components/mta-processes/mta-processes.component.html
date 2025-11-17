@@ -1,0 +1,55 @@
+<div class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900 dark:text-white">MTA Processes</h1>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Monitor MTA (Mail Transfer Agent) production processes</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-4 mb-4">
+        <select
+          [(ngModel)]="processTypeFilter"
+          (ngModelChange)="loadProcesses()"
+          class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+        >
+          <option value="">All Types</option>
+          <option value="drop">Drops</option>
+          <option value="test">Tests</option>
+        </select>
+
+        <select
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="loadProcesses()"
+          class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+        >
+          <option value="">All Status</option>
+          <option value="Running">Running</option>
+          <option value="Completed">Completed</option>
+          <option value="Error">Error</option>
+        </select>
+
+        <input
+          type="date"
+          [(ngModel)]="dateFrom"
+          (ngModelChange)="loadProcesses()"
+          class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+        />
+
+        <input
+          type="date"
+          [(ngModel)]="dateTo"
+          (ngModelChange)="loadProcesses()"
+          class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+        />
+      </div>
+
+      <app-data-table
+        [data]="processes"
+        [columns]="columns"
+        [actions]="actions"
+        title="MTA Processes"
+        [showSearch]="true"
+        [showPagination]="true"
+        [pageSize]="20"
+      ></app-data-table>
+    </div>

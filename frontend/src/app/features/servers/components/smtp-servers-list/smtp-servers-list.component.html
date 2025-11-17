@@ -1,0 +1,33 @@
+<div class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900 dark:text-white">SMTP Servers</h1>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage SMTP servers</p>
+        </div>
+        <app-button variant="primary" (onClick)="createServer()">
+          + Add SMTP Server
+        </app-button>
+      </div>
+
+      <div class="flex gap-4 mb-4">
+        <select
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="loadServers()"
+          class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+        >
+          <option value="">All Status</option>
+          <option value="Activated">Activated</option>
+          <option value="Inactivated">Inactivated</option>
+        </select>
+      </div>
+
+      <app-data-table
+        [data]="servers"
+        [columns]="columns"
+        [actions]="actions"
+        title="SMTP Servers"
+        [showSearch]="true"
+        [showPagination]="true"
+        [pageSize]="20"
+      ></app-data-table>
+    </div>

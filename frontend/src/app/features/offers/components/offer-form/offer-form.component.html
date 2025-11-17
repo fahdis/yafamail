@@ -1,0 +1,143 @@
+<div class="max-w-4xl">
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+          {{ isEditMode ? 'Edit Offer' : 'Create Offer' }}
+        </h1>
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          {{ isEditMode ? 'Update offer details' : 'Add a new affiliate offer' }}
+        </p>
+      </div>
+
+      <app-card>
+        <form [formGroup]="offerForm" (ngSubmit)="onSubmit()" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="name"
+              label="Offer Name"
+              [required]="true"
+              [error]="getFieldError('name')"
+              placeholder="e.g., Weight Loss Offer"
+            ></app-input>
+
+            <app-select
+              formControlName="affiliate_network_id"
+              label="Affiliate Network"
+              [options]="networkOptions"
+              [required]="true"
+              [error]="getFieldError('affiliate_network_id')"
+            ></app-select>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="production_id"
+              label="Production ID"
+              [required]="true"
+              [error]="getFieldError('production_id')"
+            ></app-input>
+
+            <app-input
+              formControlName="campaign_id"
+              label="Campaign ID"
+              [required]="true"
+              [error]="getFieldError('campaign_id')"
+            ></app-input>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="type"
+              label="Offer Type"
+              [required]="true"
+              [error]="getFieldError('type')"
+              placeholder="e.g., CPA, CPL"
+            ></app-input>
+
+            <app-input
+              formControlName="payout"
+              label="Payout"
+              [required]="true"
+              [error]="getFieldError('payout')"
+              placeholder="e.g., $5.00"
+            ></app-input>
+          </div>
+
+          <app-input
+            formControlName="countries"
+            label="Countries"
+            [required]="true"
+            [error]="getFieldError('countries')"
+            placeholder="e.g., US,CA,UK"
+          ></app-input>
+
+          <app-input
+            formControlName="description"
+            label="Description"
+            type="textarea"
+            placeholder="Offer description"
+          ></app-input>
+
+          <app-input
+            formControlName="rules"
+            label="Rules"
+            type="textarea"
+            placeholder="Offer rules and restrictions"
+          ></app-input>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="expiration_date"
+              label="Expiration Date"
+              type="date"
+            ></app-input>
+
+            <app-input
+              formControlName="available_days"
+              label="Available Days"
+              placeholder="e.g., Mon-Fri"
+            ></app-input>
+          </div>
+
+          <div class="flex items-center">
+            <input
+              type="checkbox"
+              formControlName="auto_sup"
+              id="auto_sup"
+              class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
+            />
+            <label for="auto_sup" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+              Auto Suppression
+            </label>
+          </div>
+
+          <app-input
+            formControlName="default_suppression_link"
+            label="Default Suppression Link"
+            placeholder="https://..."
+          ></app-input>
+
+          <app-select
+            formControlName="status"
+            label="Status"
+            [options]="statusOptions"
+          ></app-select>
+
+          <div class="flex gap-3 pt-4">
+            <app-button
+              type="submit"
+              variant="primary"
+              [disabled]="offerForm.invalid || loading"
+            >
+              {{ loading ? 'Saving...' : (isEditMode ? 'Update Offer' : 'Create Offer') }}
+            </app-button>
+            <app-button
+              type="button"
+              variant="outline"
+              (onClick)="cancel()"
+            >
+              Cancel
+            </app-button>
+          </div>
+        </form>
+      </app-card>
+    </div>

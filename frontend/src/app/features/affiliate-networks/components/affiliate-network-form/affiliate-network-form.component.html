@@ -1,0 +1,95 @@
+<div class="max-w-2xl">
+      <div class="page-header-modern mb-8">
+        <div class="page-header-content">
+          <div class="flex items-center gap-4">
+            <div class="page-header-icon flex-shrink-0">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9a3 3 0 11-6 0 3 3 0 016 0zM6 18a3 3 0 11-6 0 3 3 0 016 0zM24 18a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.59 13.51a7.975 7.975 0 016.82 0M7.01 8a7.975 7.975 0 019.98 0M2.05 18.05a7.975 7.975 0 0019.9 0" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="page-header-title">
+                {{ isEditMode ? 'Edit Affiliate Network' : 'Create Affiliate Network' }}
+              </h1>
+              <p class="page-header-subtitle">
+                {{ isEditMode ? 'Update affiliate network configuration' : 'Add a new affiliate network' }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <app-card>
+        <form [formGroup]="networkForm" (ngSubmit)="onSubmit()" class="space-y-6">
+          <app-input
+            formControlName="name"
+            label="Network Name"
+            [required]="true"
+            [error]="getFieldError('name')"
+            placeholder="e.g., MaxBounty, PeerFly"
+          ></app-input>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="network_id"
+              label="Network ID"
+              placeholder="Network identifier"
+            ></app-input>
+
+            <app-select
+              formControlName="api_type"
+              label="API Type"
+              [options]="apiTypeOptions"
+              placeholder="Select API type"
+            ></app-select>
+          </div>
+
+          <app-input
+            formControlName="website"
+            label="Website"
+            type="text"
+            placeholder="https://example.com"
+          ></app-input>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="api_key"
+              label="API Key"
+              type="password"
+              placeholder="API key"
+            ></app-input>
+
+            <app-input
+              formControlName="api_secret"
+              label="API Secret"
+              type="password"
+              placeholder="API secret"
+            ></app-input>
+          </div>
+
+          <app-select
+            formControlName="status"
+            label="Status"
+            [options]="statusOptions"
+          ></app-select>
+
+          <div class="flex gap-3 pt-4">
+            <app-button
+              type="submit"
+              variant="primary"
+              [disabled]="networkForm.invalid || loading"
+            >
+              {{ loading ? 'Saving...' : (isEditMode ? 'Update Network' : 'Create Network') }}
+            </app-button>
+            <app-button
+              type="button"
+              variant="outline"
+              (onClick)="cancel()"
+            >
+              Cancel
+            </app-button>
+          </div>
+        </form>
+      </app-card>
+    </div>

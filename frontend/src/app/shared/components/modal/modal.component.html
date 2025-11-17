@@ -1,0 +1,56 @@
+<div
+  *ngIf="isOpen"
+  class="fixed inset-0 z-50 overflow-y-auto"
+  (click)="onBackdropClick($event)"
+  [class.hidden]="!isOpen"
+>
+  <!-- Modern backdrop with blur effect -->
+  <div class="modal-backdrop-modern animate-fade-in">
+    <!-- Floating accent elements -->
+    <div class="absolute top-20 left-20 w-32 h-32 bg-gradient-to-br from-primary-200/10 to-accent-200/10 rounded-full blur-2xl animate-float"></div>
+    <div class="absolute bottom-20 right-20 w-24 h-24 bg-gradient-to-tl from-secondary-200/10 to-primary-200/10 rounded-full blur-xl animate-float" style="animation-delay: 2s;"></div>
+  </div>
+
+  <div class="flex min-h-screen items-center justify-center p-4">
+    <!-- Modern modal content with glassmorphism -->
+    <div
+      #modalContent
+      class="modal-glass relative transform transition-all duration-300 ease-out animate-slide-in-up"
+      [class.max-w-lg]="size === 'sm'"
+      [class.max-w-2xl]="size === 'md'"
+      [class.max-w-4xl]="size === 'lg'"
+      [class.max-w-6xl]="size === 'xl'"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Header with modern styling -->
+      <div *ngIf="title || showClose" class="modal-header-glass flex items-center justify-between p-6">
+        <h3 *ngIf="title" class="text-xl font-display font-bold text-gradient-primary">
+          {{ title }}
+        </h3>
+        <button
+          *ngIf="showClose"
+          type="button"
+          class="modal-close-btn w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-primary-500/20 transition-all duration-200 group"
+          (click)="close()"
+        >
+          <span class="sr-only">Close</span>
+          <svg class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body with modern spacing -->
+      <div class="modal-body-glass p-6">
+        <ng-content></ng-content>
+      </div>
+
+      <!-- Footer with modern styling -->
+      <div *ngIf="showFooter" class="modal-footer-glass flex items-center justify-end gap-3 p-6">
+        <ng-content select="[footer]"></ng-content>
+      </div>
+    </div>
+  </div>
+</div>
+
+

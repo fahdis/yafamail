@@ -1,0 +1,173 @@
+<div class="space-y-6">
+  <!-- Page Header -->
+  <div class="page-header-modern">
+    <div class="page-header-content">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-4">
+          <div class="page-header-icon flex-shrink-0">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h1 class="page-header-title !mb-1">Domains</h1>
+            <p class="page-header-subtitle !mb-0">Manage domain names and DNS records</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <app-button variant="outline" (onClick)="toggleFilters()">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+            </svg>
+            Filters
+          </app-button>
+          <app-button variant="outline" (onClick)="manageRegistrars()">
+            Registrars
+          </app-button>
+          <app-button variant="outline" (onClick)="manageCategoriesBrands()">
+            Categories & Brands
+          </app-button>
+          <app-button variant="outline" (onClick)="exportDomains()">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Export
+          </app-button>
+          <app-button variant="primary" (onClick)="createDomain()">
+            + Add Domain
+          </app-button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Panel -->
+  <app-card *ngIf="showFilters">
+    <div class="space-y-4">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Filter Domains</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="form-group">
+          <label class="form-label">Search</label>
+          <input type="text" [(ngModel)]="filters.search" class="form-input" placeholder="Search domains..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select [(ngModel)]="filters.status" class="form-select">
+            <option [ngValue]="undefined">All</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Pending">Pending</option>
+            <option value="Suspended">Suspended</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select [(ngModel)]="filters.type" class="form-select">
+            <option [ngValue]="undefined">All</option>
+            <option value="Primary">Primary</option>
+            <option value="Subdomain">Subdomain</option>
+            <option value="Addon">Addon</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Registrar</label>
+          <select [(ngModel)]="filters.registrar_id" class="form-select">
+            <option [ngValue]="undefined">All</option>
+            <option *ngFor="let registrar of registrars" [ngValue]="registrar.id">{{ registrar.name }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select [(ngModel)]="filters.category_id" class="form-select">
+            <option [ngValue]="undefined">All</option>
+            <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <app-button variant="primary" (onClick)="applyFilters()">Apply Filters</app-button>
+        <app-button variant="outline" (onClick)="clearFilters()">Clear</app-button>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Bulk Actions Toolbar -->
+  <div *ngIf="showBulkActions" class="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4 flex items-center justify-between">
+    <span class="font-medium text-primary-900 dark:text-primary-100">
+      {{ selectedDomainIds.length }} domain(s) selected
+    </span>
+    <app-button variant="danger" size="sm" (onClick)="bulkDelete()">Delete Selected</app-button>
+  </div>
+
+  <!-- Domains Table -->
+  <app-card>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+          <tr>
+            <th class="px-4 py-3 text-left"><input type="checkbox" [checked]="isAllSelected()" (change)="toggleSelectAll($event)" class="rounded" /></th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Domain Name</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Type</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Status</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Registrar</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Expiry</th>
+            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
+          <tr *ngIf="loading">
+            <td colspan="7" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">Loading domains...</td>
+          </tr>
+          <tr *ngIf="!loading && domains.length === 0">
+            <td colspan="7" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">No domains found</td>
+          </tr>
+          <tr *ngFor="let domain of domains" class="hover:bg-gray-50 dark:hover:bg-gray-800">
+            <td class="px-4 py-4">
+              <input type="checkbox" [checked]="isSelected(domain.id)" (change)="toggleDomainSelection(domain.id, $event)" class="rounded" />
+            </td>
+            <td class="px-4 py-4">
+              <div class="text-sm font-medium text-gray-900 dark:text-white">{{ domain.name }}</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400" *ngIf="domain.category_name">{{ domain.category_name }}</div>
+            </td>
+            <td class="px-4 py-4">
+              <span [ngClass]="getTypeBadgeClass(domain.type)" class="px-2 py-1 text-xs font-medium rounded-full">{{ domain.type }}</span>
+            </td>
+            <td class="px-4 py-4">
+              <span [ngClass]="getStatusBadgeClass(domain.status)" class="px-2 py-1 text-xs font-medium rounded-full">{{ domain.status }}</span>
+            </td>
+            <td class="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{{ domain.registrar_name || '-' }}</td>
+            <td class="px-4 py-4">
+              <div class="text-sm" [ngClass]="{
+                'text-red-600 dark:text-red-400 font-semibold': isExpired(domain.expiry_date),
+                'text-yellow-600 dark:text-yellow-400 font-medium': isExpiringSoon(domain.expiry_date),
+                'text-gray-600 dark:text-gray-400': !isExpired(domain.expiry_date) && !isExpiringSoon(domain.expiry_date)
+              }">
+                {{ domain.expiry_date ? (domain.expiry_date | date:'mediumDate') : '-' }}
+              </div>
+            </td>
+            <td class="px-4 py-4 text-right">
+              <div class="flex justify-end gap-2">
+                <button (click)="manageDNS(domain.id)" class="text-blue-600 hover:text-blue-900 dark:text-blue-400" title="Manage DNS">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                  </svg>
+                </button>
+                <button (click)="editDomain(domain.id)" class="text-primary-600 hover:text-primary-900 dark:text-primary-400" title="Edit">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </button>
+                <button (click)="deleteDomain(domain)" class="text-red-600 hover:text-red-900 dark:text-red-400" title="Delete">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </app-card>
+</div>

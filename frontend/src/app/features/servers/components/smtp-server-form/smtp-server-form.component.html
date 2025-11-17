@@ -1,0 +1,110 @@
+<div class="max-w-2xl">
+      <div class="page-header-modern mb-8">
+        <div class="page-header-content">
+          <div class="flex items-center gap-4">
+            <div class="page-header-icon flex-shrink-0">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="page-header-title">
+                {{ isEditMode ? 'Edit SMTP Server' : 'Create SMTP Server' }}
+              </h1>
+              <p class="page-header-subtitle">
+                {{ isEditMode ? 'Update SMTP server configuration' : 'Add a new SMTP server' }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <app-card>
+        <form [formGroup]="serverForm" (ngSubmit)="onSubmit()" class="space-y-6">
+          <app-input
+            formControlName="name"
+            label="Server Name"
+            [required]="true"
+            [error]="getFieldError('name')"
+            placeholder="e.g., Production SMTP Server 1"
+          ></app-input>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="provider_id"
+              label="Provider ID"
+              type="number"
+              [required]="true"
+              [error]="getFieldError('provider_id')"
+            ></app-input>
+
+            <app-input
+              formControlName="provider_name"
+              label="Provider Name"
+              [required]="true"
+              [error]="getFieldError('provider_name')"
+              placeholder="e.g., AWS, SendGrid"
+            ></app-input>
+          </div>
+
+          <app-input
+            formControlName="host_name"
+            label="Host Name"
+            placeholder="smtp.example.com"
+          ></app-input>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-select
+              formControlName="encryption_type"
+              label="Encryption Type"
+              [options]="encryptionOptions"
+            ></app-select>
+
+            <app-input
+              formControlName="smtp_port"
+              label="SMTP Port"
+              type="number"
+              placeholder="587"
+            ></app-input>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="users_count"
+              label="Users Count"
+              type="number"
+              placeholder="0"
+            ></app-input>
+
+            <app-input
+              formControlName="expiration_date"
+              label="Expiration Date"
+              type="date"
+            ></app-input>
+          </div>
+
+          <app-select
+            formControlName="status"
+            label="Status"
+            [options]="statusOptions"
+          ></app-select>
+
+          <div class="flex gap-3 pt-4">
+            <app-button
+              type="submit"
+              variant="primary"
+              [disabled]="serverForm.invalid || loading"
+            >
+              {{ loading ? 'Saving...' : (isEditMode ? 'Update Server' : 'Create Server') }}
+            </app-button>
+            <app-button
+              type="button"
+              variant="outline"
+              (onClick)="cancel()"
+            >
+              Cancel
+            </app-button>
+          </div>
+        </form>
+      </app-card>
+    </div>

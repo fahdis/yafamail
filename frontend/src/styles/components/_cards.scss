@@ -1,0 +1,214 @@
+// Card Component Styles
+
+.card {
+  @include card;
+  @apply overflow-hidden;
+  
+  &-header {
+    @apply mb-6 pb-4 border-b border-gray-100 dark:border-gray-800;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  }
+  
+  &-title {
+    @apply text-xl font-extrabold text-gray-900 dark:text-gray-100 mb-2;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  &-subtitle {
+    @apply text-sm font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide;
+  }
+  
+  &-body {
+    @apply text-gray-700 dark:text-gray-300 leading-relaxed;
+  }
+  
+  &-footer {
+    @apply mt-6 pt-4 border-t border-gray-100 dark:border-gray-800;
+    @apply flex items-center justify-between;
+  }
+  
+  // Modern Variants
+  &-glass {
+    @include card-glass;
+    @apply border-white/20 dark:border-gray-700/50;
+  }
+
+  &-gradient {
+    @include gradient-bg(var(--gradient-primary));
+    @apply text-white border-0;
+
+    .card-title {
+      @apply text-white;
+      background: white;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .card-body {
+      @apply text-white/90;
+    }
+  }
+
+  &-elevated {
+    @apply shadow-2xl transform hover:scale-105;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.8) 100%);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  
+  &-outlined {
+    @apply shadow-none border-2;
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(37, 99, 235, 0.2);
+    backdrop-filter: blur(10px);
+  }
+  
+  &-hover {
+    @apply transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 cursor-pointer;
+    transform-style: preserve-3d;
+  }
+
+  &-interactive {
+    @apply hover:shadow-glow cursor-pointer;
+    transition: all var(--transition-base);
+
+    &:hover {
+      transform: translateY(-8px) rotateX(5deg);
+      box-shadow: var(--shadow-glow), var(--shadow-2xl);
+    }
+  }
+
+  &-glow {
+    @apply shadow-glow;
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      border-radius: inherit;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity var(--transition-base);
+    }
+
+    &:hover::before {
+      opacity: 1;
+    }
+  }
+
+  &-stats {
+    @apply text-center p-6;
+
+    .stat-value {
+      @apply text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      @apply text-sm font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide;
+    }
+  }
+
+  &-feature {
+    @apply text-center p-8 relative overflow-hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%);
+      border-radius: inherit;
+      z-index: -1;
+    }
+
+    .feature-icon {
+      @apply w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      color: white;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .feature-title {
+      @apply text-xl font-bold mb-3;
+    }
+
+    .feature-description {
+      @apply text-gray-600 dark:text-gray-400;
+    }
+  }
+
+  // Size variants
+  &-compact {
+    @apply p-4;
+
+    .card-header {
+      @apply mb-3 pb-3;
+    }
+
+    .card-footer {
+      @apply mt-3 pt-3;
+    }
+  }
+
+  &-large {
+    @apply p-8;
+
+    .card-title {
+      @apply text-2xl;
+    }
+  }
+
+  // Status indicators
+  &-success {
+    @apply border-l-4;
+    border-left-color: var(--color-success);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(255, 255, 255, 0.8) 100%);
+  }
+
+  &-warning {
+    @apply border-l-4;
+    border-left-color: var(--color-warning);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(255, 255, 255, 0.8) 100%);
+  }
+
+  &-error {
+    @apply border-l-4;
+    border-left-color: var(--color-error);
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(255, 255, 255, 0.8) 100%);
+  }
+
+  &-info {
+    @apply border-l-4;
+    border-left-color: var(--color-accent);
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(255, 255, 255, 0.8) 100%);
+  }
+
+  // Animation variants
+  &-slide-in {
+    @include slide-in-up;
+  }
+
+  &-fade-in {
+    @include fade-in;
+  }
+
+  &-float {
+    @include floating-animation;
+  }
+}
+

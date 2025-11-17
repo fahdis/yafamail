@@ -1,0 +1,194 @@
+// Button Component Styles
+
+.btn {
+  @include button-base;
+  
+  // Primary variant - Modern gradient
+  &-primary {
+    @include gradient-bg(var(--gradient-primary));
+    @apply text-white shadow-lg hover:shadow-xl transform hover:scale-105;
+    @apply focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-primary-600;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none;
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+  
+  // Secondary variant - Modern gradient
+  &-secondary {
+    @include gradient-bg(var(--gradient-secondary));
+    @apply text-white shadow-lg hover:shadow-xl transform hover:scale-105;
+    @apply focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-secondary-600;
+  }
+
+  // Accent variant - Modern cyan gradient
+  &-accent {
+    @include gradient-bg(var(--gradient-accent));
+    @apply text-white shadow-lg hover:shadow-xl transform hover:scale-105;
+    @apply focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-accent-500;
+  }
+
+  // Success variant - Modern emerald gradient
+  &-success {
+    @include gradient-bg(var(--gradient-success));
+    @apply text-white shadow-lg hover:shadow-xl transform hover:scale-105;
+    @apply focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-success-500;
+  }
+  
+  // Outline variant - Enhanced with modern styling
+  &-outline {
+    @apply border-2 border-primary-500 text-primary-600 dark:text-primary-400 bg-transparent;
+    @apply hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:border-primary-600;
+    @apply focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500;
+    @apply shadow-sm hover:shadow-md transform hover:scale-105;
+    transition: all var(--transition-base);
+  }
+
+  // Outline secondary
+  &-outline-secondary {
+    @apply border-2 border-secondary-500 text-secondary-600 dark:text-secondary-400 bg-transparent;
+    @apply hover:bg-secondary-50 dark:hover:bg-secondary-900/20 hover:border-secondary-600;
+    @apply focus:ring-2 focus:ring-secondary-500/50 focus:border-secondary-500;
+    @apply shadow-sm hover:shadow-md transform hover:scale-105;
+  }
+  
+  // Ghost variant - Modern glass effect
+  &-ghost {
+    @include glassmorphism(0.05);
+    @apply text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700;
+    @apply hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:border-gray-300 dark:hover:border-gray-600;
+    @apply focus:ring-2 focus:ring-gray-500/50;
+    @apply shadow-sm hover:shadow-md transform hover:scale-105;
+  }
+
+  // Glass variant - Full glassmorphism
+  &-glass {
+    @include glassmorphism(0.1);
+    @apply text-gray-800 dark:text-gray-200 border-0;
+    @apply hover:bg-white/20 dark:hover:bg-black/20;
+    @apply focus:ring-2 focus:ring-white/50 dark:focus:ring-gray-400/50;
+    @apply shadow-lg hover:shadow-xl transform hover:scale-105;
+  }
+  
+  // Danger variant - Modern styling
+  &-danger {
+    @apply bg-gradient-to-r from-red-500 to-red-600 text-white;
+    @apply shadow-lg hover:shadow-xl transform hover:scale-105;
+    @apply focus:ring-2 focus:ring-red-500/50 focus:ring-offset-2 focus:ring-offset-red-600;
+  }
+
+  // Warning variant
+  &-warning {
+    @apply bg-gradient-to-r from-yellow-500 to-orange-500 text-white;
+    @apply shadow-lg hover:shadow-xl transform hover:scale-105;
+    @apply focus:ring-2 focus:ring-yellow-500/50 focus:ring-offset-2 focus:ring-offset-yellow-600;
+  }
+  
+  // Sizes with modern spacing
+  &-xs {
+    @apply px-2.5 py-1.5 text-xs font-medium rounded-md;
+  }
+
+  &-sm {
+    @apply px-3 py-2 text-sm font-medium rounded-lg;
+  }
+
+  &-md {
+    @apply px-4 py-2.5 text-sm font-medium rounded-lg;
+  }
+  
+  &-lg {
+    @apply px-6 py-3 text-base font-medium rounded-xl;
+  }
+
+  &-xl {
+    @apply px-8 py-4 text-lg font-semibold rounded-xl;
+  }
+  
+  // Icon button variants
+  &-icon {
+    @apply p-2.5 rounded-lg;
+    min-width: auto;
+    width: auto;
+  }
+
+  &-icon-sm {
+    @apply p-1.5 rounded-md;
+  }
+
+  &-icon-lg {
+    @apply p-3 rounded-xl;
+  }
+
+  // Special effects
+  &-floating {
+    @include floating-animation;
+    @apply fixed bottom-6 right-6 z-50 shadow-2xl;
+  }
+
+  &-glow {
+    @include pulse-glow;
+  }
+
+  &-shimmer {
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      animation: shimmer 2s infinite;
+    }
+  }
+
+  // Loading state
+  &-loading {
+    @apply cursor-not-allowed opacity-75;
+
+    &::after {
+      content: '';
+      width: 1em;
+      height: 1em;
+      margin-left: 0.5em;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+    }
+  }
+
+  // Group styles for button groups
+  &-group {
+    @apply inline-flex rounded-lg shadow-sm;
+
+    .btn {
+      @apply rounded-none first:rounded-l-lg last:rounded-r-lg;
+      border-width: 1px 0 1px 1px;
+
+      &:last-child {
+        border-right-width: 1px;
+      }
+
+      &:focus {
+        z-index: 1;
+      }
+    }
+  }
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+

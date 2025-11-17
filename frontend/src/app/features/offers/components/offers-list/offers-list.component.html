@@ -1,0 +1,65 @@
+<div class="space-y-6">
+      <!-- Modern Page Header with Action Button -->
+      <div class="page-header-modern">
+        <div class="page-header-content">
+          <!-- Header Content with Icon, Text, and Action Button -->
+          <div class="flex items-center justify-between mb-3">
+            <!-- Left side: Icon and Text -->
+            <div class="flex items-center gap-4">
+              <!-- Icon on the left -->
+              <div class="page-header-icon flex-shrink-0">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
+                </svg>
+              </div>
+
+              <!-- Title and Subtitle -->
+              <div class="flex-1">
+                <h1 class="page-header-title !mb-1">Offers</h1>
+                <p class="page-header-subtitle !mb-0">Manage affiliate offers and campaigns</p>
+              </div>
+        </div>
+
+            <!-- Right side: Action Button -->
+            <div class="flex-shrink-0 ml-4">
+        <app-button variant="primary" (onClick)="createOffer()">
+          + Add Offer
+        </app-button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-4 mb-4">
+        <select
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="loadOffers()"
+          class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+        >
+          <option value="">All Status</option>
+          <option value="Activated">Activated</option>
+          <option value="Inactivated">Inactivated</option>
+        </select>
+
+        <select
+          [(ngModel)]="networkFilter"
+          (ngModelChange)="loadOffers()"
+          class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+        >
+          <option value="">All Networks</option>
+          <option *ngFor="let network of networks" [value]="network.id">
+            {{ network.name }}
+          </option>
+        </select>
+      </div>
+
+      <app-data-table
+        [data]="offers"
+        [columns]="columns"
+        [actions]="actions"
+        title="Offers"
+        [showSearch]="true"
+        [showPagination]="true"
+        [pageSize]="20"
+      ></app-data-table>
+    </div>

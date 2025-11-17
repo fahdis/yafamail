@@ -1,0 +1,107 @@
+<div class="permission-tree">
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1">
+        {{ label }}
+      </label>
+      <p *ngIf="helpText" class="text-xs text-gray-500 dark:text-gray-400">
+        {{ helpText }}
+      </p>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="text-sm text-gray-600 dark:text-gray-400">
+        {{ getSelectedCount() }} / {{ getTotalCount() }} selected
+      </span>
+      <button
+        type="button"
+        (click)="selectAll()"
+        [disabled]="disabled"
+        class="text-sm font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+        {{ getSelectedCount() === getTotalCount() ? 'Deselect All' : 'Select All' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden bg-white dark:bg-gray-800">
+    <div *ngFor="let category of categories; let isLast = last"
+         class="border-b border-gray-200 dark:border-gray-700 last:border-b-0">
+
+      <!-- Category Header -->
+      <div class="flex items-center gap-3 px-4 py-3 bg-gray-50 dark:bg-gray-750 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 cursor-pointer"
+           (click)="toggleCategory(category.name)">
+
+        <!-- Expand/Collapse Icon -->
+        <svg class="w-4 h-4 text-gray-500 dark:text-gray-400 transition-transform duration-200"
+             [class.rotate-90]="isCategoryExpanded(category.name)"
+             fill="none"
+             stroke="currentColor"
+             viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+
+        <!-- Category Checkbox -->
+        <div class="flex items-center">
+          <input
+            type="checkbox"
+            [checked]="isCategoryFullyChecked(category)"
+            [indeterminate]="isCategoryPartiallyChecked(category)"
+            [disabled]="disabled"
+            (click)="$event.stopPropagation(); selectAllInCategory(category)"
+            class="w-4 h-4 text-primary-600 border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+        </div>
+
+        <!-- Category Label -->
+        <span class="flex-1 text-sm font-semibold text-gray-900 dark:text-gray-100">
+          {{ category.label }}
+        </span>
+
+        <!-- Permission Count Badge -->
+        <span class="text-xs font-medium px-2 py-1 rounded-full"
+              [class.bg-primary-100]="isCategoryFullyChecked(category)"
+              [class.text-primary-800]="isCategoryFullyChecked(category)"
+              [class.dark:bg-primary-900]="isCategoryFullyChecked(category)"
+              [class.dark:text-primary-200]="isCategoryFullyChecked(category)"
+              [class.bg-gray-100]="!isCategoryFullyChecked(category) && !isCategoryPartiallyChecked(category)"
+              [class.text-gray-600]="!isCategoryFullyChecked(category) && !isCategoryPartiallyChecked(category)"
+              [class.dark:bg-gray-700]="!isCategoryFullyChecked(category) && !isCategoryPartiallyChecked(category)"
+              [class.dark:text-gray-300]="!isCategoryFullyChecked(category) && !isCategoryPartiallyChecked(category)"
+              [class.bg-yellow-100]="isCategoryPartiallyChecked(category)"
+              [class.text-yellow-800]="isCategoryPartiallyChecked(category)"
+              [class.dark:bg-yellow-900]="isCategoryPartiallyChecked(category)"
+              [class.dark:text-yellow-200]="isCategoryPartiallyChecked(category)">
+          {{ getCategoryCheckedCount(category) }} / {{ category.permissions.length }}
+        </span>
+      </div>
+
+      <!-- Category Permissions -->
+      <div *ngIf="isCategoryExpanded(category.name)"
+           class="px-4 py-3 bg-white dark:bg-gray-800 space-y-2">
+        <div *ngFor="let permission of category.permissions"
+             class="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors duration-200">
+
+          <input
+            type="checkbox"
+            [id]="'perm-' + permission.name"
+            [checked]="isPermissionChecked(permission.name)"
+            [disabled]="disabled"
+            (change)="togglePermission(permission.name)"
+            class="w-4 h-4 text-primary-600 border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+
+          <label
+            [for]="'perm-' + permission.name"
+            class="flex-1 text-sm text-gray-700 dark:text-gray-300 cursor-pointer select-none"
+            [class.opacity-50]="disabled">
+            {{ permission.label }}
+          </label>
+
+          <svg *ngIf="isPermissionChecked(permission.name)"
+               class="w-4 h-4 text-primary-600 dark:text-primary-400"
+               fill="currentColor"
+               viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

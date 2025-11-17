@@ -1,0 +1,182 @@
+<div class="max-w-7xl mx-auto space-y-8 relative">
+  <!-- Ambient background elements -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-36 -left-20 w-80 h-80 bg-gradient-to-br from-secondary-200/30 to-primary-200/20 rounded-full blur-3xl animate-pulse"></div>
+    <div class="absolute -bottom-40 -right-32 w-96 h-96 bg-gradient-to-tr from-accent-200/30 to-secondary-200/20 rounded-full blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
+  </div>
+
+  <!-- Header -->
+  <div class="page-header-modern relative">
+    <div class="absolute inset-0 bg-gradient-to-br from-primary-50/30 via-white/50 to-secondary-50/30 dark:from-gray-900/40 dark:via-gray-800/60 dark:to-gray-900/50 rounded-2xl"></div>
+    <div class="page-header-content relative">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-start gap-6">
+          <div class="page-header-icon flex-shrink-0 relative">
+            <div class="absolute inset-0 bg-gradient-to-br from-primary-400 to-secondary-400 rounded-xl blur-lg opacity-50"></div>
+            <svg class="relative w-8 h-8 text-white drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <p class="text-sm uppercase tracking-wide text-gray-500 dark:text-gray-400">Production Intelligence</p>
+            <h1 class="page-header-title !mb-2 text-4xl font-black bg-gradient-to-r from-primary-600 via-secondary-600 to-accent-600 bg-clip-text text-transparent drop-shadow-sm">
+              Production Dashboard
+            </h1>
+            <p class="page-header-subtitle !mb-0 text-lg font-medium text-gray-600 dark:text-gray-300">
+              Monitor MTA & SMTP pipelines, spot anomalies and act fast.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 mt-3 text-sm text-gray-500 dark:text-gray-400">
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 bg-success-500 rounded-full animate-pulse"></div>
+                All systems operational
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 bg-primary-500 rounded-full"></div>
+                Last refreshed: {{ getLastUpdatedTime() || 'Now' }}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div class="hidden sm:flex items-center gap-6 pr-6 border-r border-gray-200 dark:border-gray-700">
+            <div class="text-center">
+              <div class="text-2xl font-bold text-primary-600">{{ statistics?.combined?.drops || 0 }}</div>
+              <div class="text-xs text-gray-500 uppercase tracking-wide">Active Drops</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-success-600">{{ statistics?.combined?.tests || 0 }}</div>
+              <div class="text-xs text-gray-500 uppercase tracking-wide">Tests Running</div>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <app-button variant="outline" (onClick)="viewMtaProcesses()">
+              <span class="mr-1">📡</span> MTA Monitor
+            </app-button>
+            <app-button variant="primary" (onClick)="viewSmtpProcesses()">
+              <span class="mr-1">⚡</span> SMTP Monitor
+            </app-button>
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 pt-4 border-t border-white/30 dark:border-gray-700/40 flex flex-wrap gap-4 text-sm">
+        <div class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+          <div class="w-1.5 h-1.5 rounded-full bg-success-500"></div>
+          Delivery pipeline healthy
+        </div>
+        <div class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+          <div class="w-1.5 h-1.5 rounded-full bg-warning-500"></div>
+          Auto-alerts enabled
+        </div>
+        <div class="text-gray-500 dark:text-gray-400 ml-auto">
+          Real-time telemetry · Auto-refresh every 5 minutes
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  <div *ngIf="loading" class="flex justify-center py-12">
+    <app-loading size="lg" text="Loading production metrics..." [showText]="true"></app-loading>
+  </div>
+
+  <div *ngIf="!loading && statistics" class="space-y-8 relative">
+    <!-- Quick metrics -->
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <app-card class="dashboard-stat-card" *ngFor="let metric of [
+        { label: 'Total Processes', value: statistics.combined.total, icon: '📊', accent: 'from-primary-500/10 to-primary-600/10' },
+        { label: 'Drops Running', value: statistics.combined.drops, icon: '🚀', accent: 'from-rose-500/10 to-orange-500/10' },
+        { label: 'Tests Running', value: statistics.combined.tests, icon: '🧪', accent: 'from-emerald-500/10 to-teal-500/10' },
+        { label: 'Success Rate', value: ((statistics.mta.delivered + statistics.smtp.delivered) / (statistics.mta.sent + statistics.smtp.sent) | percent:'1.0-0') || '—', icon: '🎯', accent: 'from-indigo-500/10 to-purple-500/10' }
+      ]">
+        <div class="flex items-center gap-4">
+          <div class="icon-circle" [ngClass]="'bg-gradient-to-br ' + metric.accent">
+            <span class="text-2xl">{{ metric.icon }}</span>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ metric.label }}</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{{ metric.value }}</p>
+          </div>
+        </div>
+      </app-card>
+    </div>
+
+    <!-- Performance split -->
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <app-card class="dashboard-chart-card">
+        <div class="chart-header mb-4">
+          <div class="flex items-center gap-3">
+            <div class="chart-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9h8m-8 4h5m-5 4h2m-6 2a2 2 0 01-2-2V7a2 2 0 012-2h12l4 4v10a2 2 0 01-2 2H4z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="chart-title">MTA Performance</h3>
+              <p class="chart-subtitle">Throughput & engagement metrics</p>
+            </div>
+          </div>
+        </div>
+        <dl class="divide-y divide-gray-100 dark:divide-gray-800 text-sm">
+          <div class="flex items-center justify-between py-3" *ngFor="let row of [
+            { label: 'Total Processes', value: statistics.mta.total },
+            { label: 'Sent', value: (statistics.mta.sent | number) },
+            { label: 'Delivered', value: (statistics.mta.delivered | number), accent: 'text-success-600' },
+            { label: 'Bounced', value: (statistics.mta.bounced | number), accent: 'text-error-600' }
+          ]">
+            <dt class="text-gray-500 dark:text-gray-400">{{ row.label }}</dt>
+            <dd class="font-semibold text-gray-900 dark:text-white" [ngClass]="row.accent">{{ row.value }}</dd>
+          </div>
+        </dl>
+      </app-card>
+
+      <app-card class="dashboard-chart-card">
+        <div class="chart-header mb-4">
+          <div class="flex items-center gap-3">
+            <div class="chart-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="chart-title">SMTP Performance</h3>
+              <p class="chart-subtitle">Queue health & delivery KPIs</p>
+            </div>
+          </div>
+        </div>
+        <dl class="divide-y divide-gray-100 dark:divide-gray-800 text-sm">
+          <div class="flex items-center justify-between py-3" *ngFor="let row of [
+            { label: 'Total Processes', value: statistics.smtp.total },
+            { label: 'Sent', value: (statistics.smtp.sent | number) },
+            { label: 'Delivered', value: (statistics.smtp.delivered | number), accent: 'text-success-600' },
+            { label: 'Bounced', value: (statistics.smtp.bounced | number), accent: 'text-error-600' }
+          ]">
+            <dt class="text-gray-500 dark:text-gray-400">{{ row.label }}</dt>
+            <dd class="font-semibold text-gray-900 dark:text-white" [ngClass]="row.accent">{{ row.value }}</dd>
+          </div>
+        </dl>
+      </app-card>
+    </div>
+
+    <!-- Quick actions -->
+    <app-card class="dashboard-actions-card">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Operational Shortcuts</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Jump directly to your active process feeds.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <app-button variant="primary" (onClick)="viewMtaProcesses()">
+            <span class="mr-1">📊</span> View MTA Processes
+          </app-button>
+          <app-button variant="secondary" (onClick)="viewSmtpProcesses()">
+            <span class="mr-1">⚙️</span> View SMTP Processes
+          </app-button>
+        </div>
+      </div>
+    </app-card>
+  </div>
+
+  <div *ngIf="error" class="p-4 bg-error-50 dark:bg-error-900/20 border border-error-200 dark:border-error-800 rounded-lg">
+    <p class="text-error-800 dark:text-error-200">{{ error }}</p>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+<div class="form-group">
+  <label *ngIf="label" [for]="id" class="form-label">
+    {{ label }}
+    <span *ngIf="required" class="text-error-500">*</span>
+  </label>
+  <select
+    [id]="id"
+    [disabled]="disabled"
+    [class]="selectClasses"
+    [value]="value"
+    (change)="onChange($event)"
+    (blur)="onBlur()"
+  >
+    <option *ngIf="placeholder" value="" disabled>{{ placeholder }}</option>
+    <option
+      *ngFor="let option of options"
+      [value]="option.value"
+      [disabled]="option.disabled"
+    >
+      {{ option.label }}
+    </option>
+  </select>
+  <p *ngIf="helpText && !error" class="form-help">{{ helpText }}</p>
+  <p *ngIf="error" class="form-error">{{ error }}</p>
+</div>
+
+

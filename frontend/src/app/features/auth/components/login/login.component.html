@@ -1,0 +1,95 @@
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-secondary-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <!-- Animated background elements -->
+      <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-primary-200/30 to-secondary-200/30 rounded-full blur-3xl animate-float"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-accent-200/30 to-primary-200/30 rounded-full blur-3xl animate-float" style="animation-delay: 2s;"></div>
+      </div>
+
+      <div class="max-w-md w-full space-y-8 relative z-10">
+        <!-- Logo/Brand section -->
+        <div class="text-center">
+          <div class="mx-auto w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center shadow-glow mb-6">
+            <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+          </div>
+          <h1 class="text-4xl font-display font-bold text-gradient-primary mb-2">
+            Welcome Back
+          </h1>
+          <p class="text-gray-600 dark:text-gray-400 text-lg">
+            Sign in to your Yafamail account
+          </p>
+        </div>
+
+        <!-- Login form with modern glass card -->
+        <div class="card-glass card-elevated hover-lift">
+          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-modern p-2">
+            <div class="space-y-6">
+            <app-input
+              formControlName="email"
+              label="Email address"
+              type="email"
+              placeholder="Enter your email"
+              autocomplete="email"
+              inputMode="email"
+              [autofocus]="true"
+              [required]="true"
+              [error]="getFieldError('email')"
+            ></app-input>
+
+            <app-input
+              formControlName="password"
+              label="Password"
+              type="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              [required]="true"
+              [error]="getFieldError('password')"
+            ></app-input>
+            </div>
+
+            <div class="pt-4">
+              <app-button
+                type="submit"
+                variant="primary"
+                size="lg"
+                [disabled]="loginForm.invalid || loading"
+                [fullWidth]="true"
+                class="btn-glow"
+              >
+                <span *ngIf="!loading" class="flex items-center justify-center space-x-2">
+                  <svg *ngIf="!loading" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                  </svg>
+                  <span>Sign in</span>
+                </span>
+                <span *ngIf="loading" class="flex items-center justify-center space-x-2">
+                  <div class="loading-spinner"></div>
+                  <span>Signing in...</span>
+                </span>
+              </app-button>
+            </div>
+
+            <!-- Error message with modern styling -->
+            <div *ngIf="error" class="alert alert-error animate-fade-in">
+              <div class="flex items-center space-x-2">
+                <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+                <span>{{ error }}</span>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Additional links -->
+        <div class="text-center">
+          <p class="text-gray-600 dark:text-gray-400">
+            Don't have an account?
+            <a href="#" class="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 font-medium transition-colors duration-200">
+              Contact administrator
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>

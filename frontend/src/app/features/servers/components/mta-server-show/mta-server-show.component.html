@@ -1,0 +1,311 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="page-header-modern">
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div class="flex items-start gap-4">
+        <div class="page-header-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 00-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-sm uppercase tracking-wide text-gray-500 dark:text-gray-400">MTA Server</p>
+          <h1 class="page-header-title !mb-1">{{ server?.name || 'Loading server...' }}</h1>
+          <div class="flex flex-wrap gap-3 text-sm text-gray-500 dark:text-gray-400">
+            <span class="badge badge-subtle">
+              <span class="font-semibold text-gray-900 dark:text-white">Provider:</span>
+              {{ server?.provider_name || '—' }}
+            </span>
+            <span class="badge badge-subtle">
+              <span class="font-semibold text-gray-900 dark:text-white">Main IP:</span>
+              {{ server?.main_ip || '—' }}
+            </span>
+            <span class="badge badge-subtle">
+              <span class="font-semibold text-gray-900 dark:text-white">Hostname:</span>
+              {{ server?.host_name || '—' }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <span class="px-3 py-1.5 text-sm font-semibold rounded-full" [ngClass]="statusBadge">
+          {{ server?.status || 'Loading...' }}
+        </span>
+        <app-button variant="outline" (onClick)="goBack()">Back to list</app-button>
+        <app-button variant="secondary" (onClick)="editServer()" *ngIf="server">
+          <span class="mr-1">✏️</span> Edit
+        </app-button>
+        <app-button variant="primary" (onClick)="openManage()" *ngIf="server?.main_ip">
+          <span class="mr-1">⚙️</span> Manage
+        </app-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  <div *ngIf="loading" class="card">
+    <div class="animate-pulse space-y-4">
+      <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded"></div>
+      <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-2/3"></div>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="h-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
+        <div class="h-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
+        <div class="h-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
+      </div>
+    </div>
+  </div>
+
+  <ng-container *ngIf="!loading && server">
+    <!-- Quick stats -->
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div class="card card-hover">
+        <div class="flex items-center gap-4">
+          <div class="icon-circle bg-gradient-to-br from-blue-500/10 to-indigo-500/10 text-blue-600 dark:text-blue-400">
+            <span class="text-xl">📡</span>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">SSH Connectivity</p>
+            <p class="text-lg font-semibold text-gray-900 dark:text-white">{{ server.ssh_connectivity_status || 'Unknown' }}</p>
+            <span class="mt-1 inline-flex rounded-full px-3 py-0.5 text-xs font-semibold" [ngClass]="connectivityBadge">
+              {{ server.ssh_connectivity_status ? (server.ssh_connectivity_status | uppercase) : 'N/A' }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="card card-hover">
+        <div class="flex items-center gap-4">
+          <div class="icon-circle bg-gradient-to-br from-emerald-500/10 to-green-500/10 text-emerald-600 dark:text-emerald-400">
+            <span class="text-xl">🧩</span>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Installation</p>
+            <p class="text-lg font-semibold text-gray-900 dark:text-white">
+              {{ server.is_installed ? 'Installed' : 'Not Installed' }}
+            </p>
+            <span class="mt-1 inline-flex rounded-full px-3 py-0.5 text-xs font-semibold" [ngClass]="installBadge">
+              {{ server.is_installed ? 'Healthy' : 'Action Needed' }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="card card-hover">
+        <div class="flex items-center gap-4">
+          <div class="icon-circle bg-gradient-to-br from-amber-500/10 to-orange-500/10 text-amber-600 dark:text-amber-400">
+            <span class="text-xl">🛡️</span>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Email Security</p>
+            <p class="text-lg font-semibold text-gray-900 dark:text-white">
+              {{ server.dkim_installed && server.dmarc_installed ? 'Secured' : server.dkim_installed || server.dmarc_installed ? 'Partial' : 'Not Configured' }}
+            </p>
+            <span class="mt-1 inline-flex rounded-full px-3 py-0.5 text-xs font-semibold" [ngClass]="securityBadge">
+              DKIM {{ server.dkim_installed ? '✓' : '×' }} · DMARC {{ server.dmarc_installed ? '✓' : '×' }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="card card-hover">
+        <div class="flex items-center gap-4">
+          <div class="icon-circle bg-gradient-to-br from-purple-500/10 to-pink-500/10 text-purple-600 dark:text-purple-400">
+            <span class="text-xl">🧮</span>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Total IPs</p>
+            <p class="text-lg font-semibold text-gray-900 dark:text-white">{{ server.ips_count ?? '—' }}</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Available network interfaces</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <!-- System info -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <p class="card-eyebrow">Overview</p>
+            <h2 class="card-title">System Information</h2>
+          </div>
+        </div>
+        <dl class="divide-y divide-gray-100 dark:divide-gray-800 text-sm">
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Server Name</dt>
+            <dd class="text-gray-900 dark:text-white text-base sm:text-sm">{{ server.name }}</dd>
+          </div>
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Hostname</dt>
+            <dd class="font-mono text-sm">{{ server.host_name || '—' }}</dd>
+          </div>
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Main IP</dt>
+            <dd class="font-mono text-sm">{{ server.main_ip || '—' }}</dd>
+          </div>
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Provider</dt>
+            <dd class="text-gray-900 dark:text-white">{{ server.provider_name || '—' }}</dd>
+          </div>
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Status</dt>
+            <dd>
+              <span class="badge badge-soft">{{ server.status }}</span>
+            </dd>
+          </div>
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Expiration Date</dt>
+            <dd>{{ server.expiration_date || '—' }}</dd>
+          </div>
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Created</dt>
+            <dd class="text-gray-900 dark:text-white">
+              <div class="flex flex-col">
+                <span>{{ server.created || '—' }}</span>
+                <span class="text-xs text-gray-500" *ngIf="server.created_by">by {{ server.created_by }}</span>
+              </div>
+            </dd>
+          </div>
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Last Updated</dt>
+            <dd class="text-gray-900 dark:text-white">
+              <div class="flex flex-col">
+                <span>{{ server.updated || '—' }}</span>
+                <span class="text-xs text-gray-500" *ngIf="server.last_updated_by">
+                  by {{ server.last_updated_by }}
+                </span>
+              </div>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- SSH & Network -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <p class="card-eyebrow">Connectivity</p>
+            <h2 class="card-title">SSH & Network</h2>
+          </div>
+          <div class="flex gap-2">
+            <span class="badge badge-outline" *ngIf="server.ssh_login_type">{{ server.ssh_login_type }}</span>
+            <span class="badge badge-outline" *ngIf="server.ssh_port">Port {{ server.ssh_port }}</span>
+          </div>
+        </div>
+        <dl class="divide-y divide-gray-100 dark:divide-gray-800 text-sm">
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">SSH Username</dt>
+            <dd class="font-mono text-sm">{{ server.ssh_username || '—' }}</dd>
+          </div>
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Login Type</dt>
+            <dd>{{ server.ssh_login_type || '—' }}</dd>
+          </div>
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">SSH Port</dt>
+            <dd>{{ server.ssh_port || '—' }}</dd>
+          </div>
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Connectivity Status</dt>
+            <dd>
+              <span class="badge badge-soft">{{ server.ssh_connectivity_status || 'Unknown' }}</span>
+            </dd>
+          </div>
+          <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Security</dt>
+            <dd>
+              <div class="flex flex-wrap gap-2">
+                <span class="badge" [ngClass]="server.dkim_installed ? 'badge-success' : 'badge-muted'">DKIM</span>
+                <span class="badge" [ngClass]="server.dmarc_installed ? 'badge-success' : 'badge-muted'">DMARC</span>
+              </div>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Timeline / activity -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <p class="card-eyebrow">Activity</p>
+          <h2 class="card-title">Lifecycle Timeline</h2>
+        </div>
+      </div>
+      <div class="flex flex-col gap-6 md:flex-row">
+        <div class="flex-1">
+          <ul class="space-y-6">
+            <li class="flex gap-4">
+              <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-gray-900 dark:text-white">Server Created</p>
+                <p class="text-xs text-gray-500">{{ server.created || 'Unknown date' }}</p>
+                <p class="text-sm text-gray-600 dark:text-gray-300" *ngIf="server.created_by">
+                  Added by {{ server.created_by }}
+                </p>
+              </div>
+            </li>
+            <li class="flex gap-4">
+              <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-gray-900 dark:text-white">Last Updated</p>
+                <p class="text-xs text-gray-500">{{ server.updated || 'Never' }}</p>
+                <p class="text-sm text-gray-600 dark:text-gray-300" *ngIf="server.last_updated_by">
+                  Updated by {{ server.last_updated_by }}
+                </p>
+              </div>
+            </li>
+            <li class="flex gap-4">
+              <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2v-5H3v5a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-gray-900 dark:text-white">Expiration</p>
+                <p class="text-xs text-gray-500">{{ server.expiration_date || 'Not set' }}</p>
+                <p class="text-sm text-gray-600 dark:text-gray-300">
+                  Review server contract before expiration to maintain uptime.
+                </p>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="w-full md:max-w-sm">
+          <div class="rounded-2xl border border-gray-100 bg-gray-50/80 p-5 shadow-inner dark:border-gray-800 dark:bg-gray-900/40">
+            <h3 class="mb-4 text-sm font-semibold text-gray-700 dark:text-gray-200">Recommended Actions</h3>
+            <ul class="space-y-3 text-sm text-gray-600 dark:text-gray-300">
+              <li class="flex gap-3 rounded-xl border border-gray-100 bg-white/70 p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+                <div class="icon-circle-sm bg-blue-500/10 text-blue-500">1</div>
+                <div>
+                  <p class="font-medium text-gray-900 dark:text-white">Monitor PowerMTA</p>
+                  <p class="text-xs text-gray-500">Keep the PowerMTA console open to track deliverability and queue health.</p>
+                </div>
+              </li>
+              <li class="flex gap-3 rounded-xl border border-gray-100 bg-white/70 p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+                <div class="icon-circle-sm bg-indigo-500/10 text-indigo-500">2</div>
+                <div>
+                  <p class="font-medium text-gray-900 dark:text-white">Audit Security</p>
+                  <p class="text-xs text-gray-500">Verify DKIM, DMARC and SSH hardening on a weekly basis.</p>
+                </div>
+              </li>
+              <li class="flex gap-3 rounded-xl border border-gray-100 bg-white/70 p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+                <div class="icon-circle-sm bg-emerald-500/10 text-emerald-500">3</div>
+                <div>
+                  <p class="font-medium text-gray-900 dark:text-white">Refresh Credentials</p>
+                  <p class="text-xs text-gray-500">Rotate SSH credentials regularly and store them securely.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>
+

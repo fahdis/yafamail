@@ -1,0 +1,147 @@
+<div class="max-w-2xl">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+      {{ isEditMode ? 'Edit User' : 'Create User' }}
+    </h1>
+    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+      {{ isEditMode ? 'Update user information' : 'Add a new user to the system' }}
+    </p>
+  </div>
+
+  <app-card>
+    <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="space-y-6">
+      <!-- Avatar Upload -->
+      <div class="flex items-center gap-6">
+        <div class="flex-shrink-0">
+          <div class="w-24 h-24 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
+            <img
+              *ngIf="currentAvatarUrl || selectedAvatarPreview"
+              [src]="selectedAvatarPreview || currentAvatarUrl"
+              alt="User avatar"
+              class="w-full h-full object-cover"
+            />
+            <svg
+              *ngIf="!currentAvatarUrl && !selectedAvatarPreview"
+              class="w-12 h-12 text-gray-400 dark:text-gray-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="flex-1">
+          <label class="form-label">Avatar</label>
+          <app-file-upload
+            [accept]="'image/*'"
+            [maxSize]="5242880"
+            [showPreview]="true"
+            (fileSelected)="onAvatarSelected($event)"
+            helpText="Upload a profile picture (max 5MB)"
+          ></app-file-upload>
+        </div>
+      </div>
+
+      <!-- Name Fields -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <app-input
+          formControlName="first_name"
+          label="First Name"
+          [required]="true"
+          [error]="getFieldError('first_name')"
+        ></app-input>
+
+        <app-input
+          formControlName="last_name"
+          label="Last Name"
+          [required]="true"
+          [error]="getFieldError('last_name')"
+        ></app-input>
+      </div>
+
+      <!-- Email -->
+      <app-input
+        formControlName="email"
+        label="Email"
+        type="email"
+        [required]="true"
+        [error]="getFieldError('email')"
+      ></app-input>
+
+      <!-- Password -->
+      <app-input
+        formControlName="password"
+        label="Password"
+        type="password"
+        [required]="!isEditMode"
+        [error]="getFieldError('password')"
+        [helpText]="isEditMode ? 'Leave blank to keep current password' : ''"
+      ></app-input>
+
+      <!-- Production ID -->
+      <app-input
+        formControlName="production_id"
+        label="Production ID"
+        type="number"
+        helpText="Optional production identifier for this user"
+      ></app-input>
+
+      <!-- Status and Master Access -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select formControlName="status" class="form-select">
+            <option value="Activated">Activated</option>
+            <option value="Inactivated">Inactivated</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Master Access</label>
+          <select formControlName="master_access" class="form-select">
+            <option value="Disabled">Disabled</option>
+            <option value="Enabled">Enabled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Super User Toggle -->
+      <div class="flex items-center gap-3 p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+        <label class="relative inline-flex items-center cursor-pointer flex-1">
+          <input
+            type="checkbox"
+            formControlName="super_user"
+            class="sr-only peer"
+          />
+          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary-600"></div>
+          <div class="ml-3 flex-1">
+            <span class="text-sm font-medium text-gray-900 dark:text-white">Super User</span>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Grant this user super user privileges with elevated permissions</p>
+          </div>
+        </label>
+        <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+        </svg>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="flex gap-3 pt-4">
+        <app-button
+          type="submit"
+          variant="primary"
+          [disabled]="userForm.invalid || loading"
+        >
+          {{ loading ? 'Saving...' : (isEditMode ? 'Update User' : 'Create User') }}
+        </app-button>
+        <app-button
+          type="button"
+          variant="outline"
+          (onClick)="cancel()"
+        >
+          Cancel
+        </app-button>
+      </div>
+    </form>
+  </app-card>
+</div>

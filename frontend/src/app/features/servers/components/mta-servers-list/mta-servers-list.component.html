@@ -1,0 +1,137 @@
+<div class="space-y-6">
+      <!-- Modern Page Header with Action Button -->
+      <div class="page-header-modern">
+        <div class="page-header-content">
+          <!-- Header Content with Icon, Text, and Action Button -->
+          <div class="flex items-center justify-between mb-3">
+            <!-- Left side: Icon and Text -->
+            <div class="flex items-center gap-4">
+              <!-- Icon on the left -->
+              <div class="page-header-icon flex-shrink-0">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
+                </svg>
+              </div>
+
+              <!-- Title and Subtitle -->
+              <div class="flex-1">
+                <h1 class="page-header-title !mb-1">MTA Servers</h1>
+                <p class="page-header-subtitle !mb-0">Manage MTA (Mail Transfer Agent) servers</p>
+              </div>
+        </div>
+
+            <!-- Right side: Action Button -->
+            <div class="flex-shrink-0 ml-4">
+        <app-button variant="primary" (onClick)="createServer()">
+          + Add MTA Server
+        </app-button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-4 mb-4">
+        <select
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="loadServers()"
+          class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+        >
+          <option value="">All Status</option>
+          <option value="Activated">Activated</option>
+          <option value="Inactivated">Inactivated</option>
+        </select>
+      </div>
+
+      <app-data-table
+        [data]="servers"
+        [columns]="columns"
+        [actions]="actions"
+        title="MTA Servers"
+        [showSearch]="true"
+        [showPagination]="true"
+        [pageSize]="20"
+      ></app-data-table>
+
+      <!-- Custom cell templates -->
+      <ng-template #serverTemplate let-row>
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-base font-semibold text-gray-900 dark:text-white">{{ row.name }}</span>
+            <span class="px-2 py-0.5 rounded-full text-xs bg-gray-100 dark:bg-gray-800 text-gray-500">#{{ row.id }}</span>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs text-gray-500 dark:text-gray-400">
+            <span class="badge badge-soft">Provider: {{ row.provider_name || '—' }}</span>
+            <span class="badge badge-outline">Created {{ row.created || '—' }}</span>
+            <span class="badge badge-outline" *ngIf="row.expiration_date">Expires {{ row.expiration_date }}</span>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template #networkTemplate let-row>
+        <div class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-gray-500 dark:text-gray-400">Hostname</span>
+            <code class="text-xs">{{ row.host_name || '—' }}</code>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-gray-500 dark:text-gray-400">Main IP</span>
+            <code class="text-xs">{{ row.main_ip || '—' }}</code>
+            <span class="badge badge-outline" *ngIf="row.ips_count">
+              {{ row.ips_count }} IPs
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="badge badge-muted">SSH: {{ row.ssh_username || '—' }}&#64;{{ row.ssh_port || '—' }}</span>
+            <span class="badge badge-muted" *ngIf="row.ssh_login_type">Mode: {{ row.ssh_login_type }}</span>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template #statusTemplate let-row>
+        <div class="space-y-2">
+          <span
+            class="px-3 py-1 rounded-full text-xs font-semibold"
+            [ngClass]="row.status === 'Activated' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300'"
+          >
+            {{ row.status }}
+          </span>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span
+              class="badge"
+              [ngClass]="row.ssh_connectivity_status === 'Connected'
+                ? 'badge-success'
+                : row.ssh_connectivity_status === 'Down'
+                  ? 'badge-danger'
+                  : 'badge-warning'"
+            >
+              SSH {{ row.ssh_connectivity_status || 'Unknown' }}
+            </span>
+            <span class="badge badge-soft">
+              Provider ID: {{ row.provider_id || '—' }}
+            </span>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template #securityTemplate let-row>
+        <div class="space-y-2 text-xs">
+          <div class="flex gap-2">
+            <span
+              class="badge"
+              [ngClass]="row.is_installed ? 'badge-success' : 'badge-warning'"
+            >
+              {{ row.is_installed ? 'PMTA Installed' : 'Installation Pending' }}
+            </span>
+            <span class="badge" [ngClass]="row.dkim_installed ? 'badge-success' : 'badge-muted'">
+              DKIM
+            </span>
+            <span class="badge" [ngClass]="row.dmarc_installed ? 'badge-success' : 'badge-muted'">
+              DMARC
+            </span>
+          </div>
+          <div class="text-gray-500 dark:text-gray-400">
+            {{ row.last_updated_by ? 'Updated by ' + row.last_updated_by : 'Never updated' }}
+          </div>
+        </div>
+      </ng-template>
+    </div>

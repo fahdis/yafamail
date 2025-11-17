@@ -1,0 +1,54 @@
+<div class="space-y-6">
+      <!-- Modern Page Header with Action Button -->
+      <div class="page-header-modern">
+        <div class="page-header-content">
+          <!-- Header Content with Icon, Text, and Action Button -->
+          <div class="flex items-center justify-between mb-3">
+            <!-- Left side: Icon and Text -->
+            <div class="flex items-center gap-4">
+              <!-- Icon on the left -->
+              <div class="page-header-icon flex-shrink-0">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+              </div>
+
+              <!-- Title and Subtitle -->
+              <div class="flex-1">
+                <h1 class="page-header-title !mb-1">Data Lists</h1>
+                <p class="page-header-subtitle !mb-0">Manage email data lists and providers</p>
+              </div>
+        </div>
+
+            <!-- Right side: Action Button -->
+            <div class="flex-shrink-0 ml-4">
+        <app-button variant="primary" (onClick)="createList()">
+          + Add Data List
+        </app-button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-4 mb-4">
+        <select
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="loadLists()"
+          class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+        >
+          <option value="">All Status</option>
+          <option value="Activated">Activated</option>
+          <option value="Inactivated">Inactivated</option>
+        </select>
+      </div>
+
+      <app-data-table
+        [data]="lists"
+        [columns]="columns"
+        [actions]="actions"
+        title="Data Lists"
+        [showSearch]="true"
+        [showPagination]="true"
+        [pageSize]="20"
+      ></app-data-table>
+    </div>

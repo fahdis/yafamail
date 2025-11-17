@@ -1,0 +1,128 @@
+// CSS Custom Properties for Dynamic Theming
+:root {
+  // Modern Blue Color Palette
+  --color-primary: #2563eb; // Blue-600 (Modern Blue)
+  --color-primary-dark: #1d4ed8; // Blue-700 (Darker Blue)
+  --color-primary-light: #60a5fa; // Blue-400 (Light Blue)
+  --color-secondary: #ec4899; // Pink-500
+  --color-secondary-dark: #db2777; // Pink-600
+  --color-accent: #06b6d4; // Cyan-500
+  --color-success: #10b981; // Emerald-500
+  --color-warning: #f59e0b; // Amber-500
+  --color-error: #ef4444; // Red-500
+
+  // Neutral Colors
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+
+  // Modern Blue Gradients
+  --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); // Blue gradient
+  --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --gradient-accent: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  --gradient-success: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  --gradient-sunset: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  --gradient-ocean: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); // Ocean blue gradient
+  --gradient-cosmic: linear-gradient(135deg, #6366f1 0%, #2563eb 100%); // Blue cosmic gradient
+  
+  // Spacing
+  --spacing-unit: 0.5rem; // 8px base
+  --spacing-xs: 0.25rem; // 4px
+  --spacing-sm: 0.5rem; // 8px
+  --spacing-md: 1rem; // 16px
+  --spacing-lg: 1.5rem; // 24px
+  --spacing-xl: 2rem; // 32px
+  --spacing-2xl: 3rem; // 48px
+  
+  // Typography - Montserrat for modern, clean look
+  --font-sans: 'Montserrat', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  // Font Sizes
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.875rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+  --text-6xl: 3.75rem;
+
+  // Line Heights
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose: 2;
+  
+  // Modern Blue Shadows
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  --shadow-glow: 0 0 20px rgba(37, 99, 235, 0.3); // Blue glow
+  --shadow-glow-secondary: 0 0 20px rgba(236, 72, 153, 0.3);
+
+  // Border Radius
+  --radius-none: 0;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-full: 9999px;
+  
+  // Transitions
+  --transition-base: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 200ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  // Z-Index Scale
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+}
+
+// Dark mode variables with modern blue
+.dark {
+  --color-primary: #60a5fa; // Blue-400 (lighter blue for dark mode)
+  --color-primary-dark: #3b82f6; // Blue-500 (primary blue for dark mode)
+  --color-secondary: #f472b6; // Pink-400
+  --color-secondary-dark: #ec4899; // Pink-500
+  --color-accent: #22d3ee; // Cyan-400
+
+  // Neutral Colors for Dark Mode
+  --color-gray-50: #111827;
+  --color-gray-100: #1f2937;
+  --color-gray-200: #374151;
+  --color-gray-300: #4b5563;
+  --color-gray-400: #6b7280;
+  --color-gray-500: #9ca3af;
+  --color-gray-600: #d1d5db;
+  --color-gray-700: #e5e7eb;
+  --color-gray-800: #f3f4f6;
+  --color-gray-900: #f9fafb;
+
+  // Enhanced Blue Shadows for Dark Mode
+  --shadow-glow: 0 0 20px rgba(96, 165, 250, 0.3); // Blue-400
+  --shadow-glow-secondary: 0 0 20px rgba(244, 114, 182, 0.3);
+}
+

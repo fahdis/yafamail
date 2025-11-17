@@ -1,0 +1,233 @@
+<div class="dual-list-selector">
+  <label *ngIf="label" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+    {{ label }}
+  </label>
+  <p *ngIf="helpText" class="text-xs text-gray-500 dark:text-gray-400 mb-3">
+    {{ helpText }}
+  </p>
+
+  <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-4">
+    <!-- Available Items List -->
+    <div class="flex flex-col bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+      <!-- Available Header -->
+      <div class="px-4 py-3 bg-gray-50 dark:bg-gray-750 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            {{ availableLabel }}
+          </span>
+          <span class="text-xs text-gray-500 dark:text-gray-400">
+            {{ filteredAvailableItems.length }} items
+          </span>
+        </div>
+
+        <!-- Search Box -->
+        <input
+          *ngIf="searchable"
+          type="text"
+          [(ngModel)]="availableSearchText"
+          placeholder="Search..."
+          class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-transparent transition-colors duration-200">
+
+        <!-- Select/Deselect All -->
+        <div class="flex gap-2 mt-2">
+          <button
+            type="button"
+            (click)="selectAllAvailable()"
+            [disabled]="disabled || filteredAvailableItems.length === 0"
+            class="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+            Select All
+          </button>
+          <span class="text-xs text-gray-300 dark:text-gray-600">|</span>
+          <button
+            type="button"
+            (click)="deselectAllAvailable()"
+            [disabled]="disabled || availableSelectedIds.size === 0"
+            class="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+            Deselect All
+          </button>
+        </div>
+      </div>
+
+      <!-- Available Items -->
+      <div class="flex-1 overflow-y-auto p-2 space-y-1"
+           [style.height]="height">
+        <div
+          *ngFor="let item of filteredAvailableItems"
+          (click)="toggleAvailableSelection(item.id, $event)"
+          [class.bg-primary-50]="availableSelectedIds.has(item.id)"
+          [class.dark:bg-primary-900]="availableSelectedIds.has(item.id)"
+          [class.border-primary-500]="availableSelectedIds.has(item.id)"
+          class="px-3 py-2 rounded-lg border border-transparent hover:bg-gray-50 dark:hover:bg-gray-750 cursor-pointer transition-all duration-200">
+          <div class="flex items-center gap-2">
+            <div *ngIf="item.icon" class="text-gray-400 dark:text-gray-500">
+              {{ item.icon }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                {{ item.label }}
+              </div>
+              <div *ngIf="item.subtitle" class="text-xs text-gray-500 dark:text-gray-400 truncate">
+                {{ item.subtitle }}
+              </div>
+            </div>
+            <svg
+              *ngIf="availableSelectedIds.has(item.id)"
+              class="w-4 h-4 text-primary-600 dark:text-primary-400 flex-shrink-0"
+              fill="currentColor"
+              viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredAvailableItems.length === 0"
+             class="flex flex-col items-center justify-center h-full text-center py-8">
+          <svg class="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            {{ availableSearchText ? 'No items found' : 'All items selected' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Control Buttons -->
+    <div class="flex flex-row lg:flex-col items-center justify-center gap-2 order-3 lg:order-2">
+      <!-- Move All to Selected -->
+      <button
+        type="button"
+        (click)="moveAllToSelected()"
+        [disabled]="disabled || filteredAvailableItems.length === 0"
+        title="Move all to selected"
+        class="p-2 rounded-lg bg-gray-100 dark:bg-gray-750 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+        <svg class="w-5 h-5 rotate-90 lg:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+        </svg>
+      </button>
+
+      <!-- Move Selected to Selected -->
+      <button
+        type="button"
+        (click)="moveToSelected()"
+        [disabled]="disabled || availableSelectedIds.size === 0"
+        title="Move selected to selected"
+        class="p-2 rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+        <svg class="w-5 h-5 rotate-90 lg:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
+      <!-- Move Selected to Available -->
+      <button
+        type="button"
+        (click)="moveToAvailable()"
+        [disabled]="disabled || selectedSelectedIds.size === 0"
+        title="Move selected to available"
+        class="p-2 rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+        <svg class="w-5 h-5 -rotate-90 lg:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
+      <!-- Move All to Available -->
+      <button
+        type="button"
+        (click)="moveAllToAvailable()"
+        [disabled]="disabled || selectedItems.length === 0"
+        title="Move all to available"
+        class="p-2 rounded-lg bg-gray-100 dark:bg-gray-750 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+        <svg class="w-5 h-5 -rotate-90 lg:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Selected Items List -->
+    <div class="flex flex-col bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden order-2 lg:order-3">
+      <!-- Selected Header -->
+      <div class="px-4 py-3 bg-gray-50 dark:bg-gray-750 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            {{ selectedLabel }}
+          </span>
+          <span class="text-xs text-gray-500 dark:text-gray-400">
+            {{ filteredSelectedItems.length }} items
+          </span>
+        </div>
+
+        <!-- Search Box -->
+        <input
+          *ngIf="searchable"
+          type="text"
+          [(ngModel)]="selectedSearchText"
+          placeholder="Search..."
+          class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-transparent transition-colors duration-200">
+
+        <!-- Select/Deselect All -->
+        <div class="flex gap-2 mt-2">
+          <button
+            type="button"
+            (click)="selectAllSelected()"
+            [disabled]="disabled || filteredSelectedItems.length === 0"
+            class="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+            Select All
+          </button>
+          <span class="text-xs text-gray-300 dark:text-gray-600">|</span>
+          <button
+            type="button"
+            (click)="deselectAllSelected()"
+            [disabled]="disabled || selectedSelectedIds.size === 0"
+            class="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+            Deselect All
+          </button>
+        </div>
+      </div>
+
+      <!-- Selected Items -->
+      <div class="flex-1 overflow-y-auto p-2 space-y-1"
+           [style.height]="height">
+        <div
+          *ngFor="let item of filteredSelectedItems"
+          (click)="toggleSelectedSelection(item.id, $event)"
+          [class.bg-primary-50]="selectedSelectedIds.has(item.id)"
+          [class.dark:bg-primary-900]="selectedSelectedIds.has(item.id)"
+          [class.border-primary-500]="selectedSelectedIds.has(item.id)"
+          class="px-3 py-2 rounded-lg border border-transparent hover:bg-gray-50 dark:hover:bg-gray-750 cursor-pointer transition-all duration-200">
+          <div class="flex items-center gap-2">
+            <div *ngIf="item.icon" class="text-gray-400 dark:text-gray-500">
+              {{ item.icon }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                {{ item.label }}
+              </div>
+              <div *ngIf="item.subtitle" class="text-xs text-gray-500 dark:text-gray-400 truncate">
+                {{ item.subtitle }}
+              </div>
+            </div>
+            <svg
+              *ngIf="selectedSelectedIds.has(item.id)"
+              class="w-4 h-4 text-primary-600 dark:text-primary-400 flex-shrink-0"
+              fill="currentColor"
+              viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredSelectedItems.length === 0"
+             class="flex flex-col items-center justify-center h-full text-center py-8">
+          <svg class="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            {{ selectedSearchText ? 'No items found' : 'No items selected' }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

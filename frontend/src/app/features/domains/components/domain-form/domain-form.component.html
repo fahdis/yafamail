@@ -1,0 +1,78 @@
+<div class="max-w-3xl">
+  <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">{{ isEditMode ? 'Edit Domain' : 'Add New Domain' }}</h1>
+
+  <app-card>
+    <form [formGroup]="domainForm" (ngSubmit)="onSubmit()" class="space-y-6">
+      <app-input formControlName="name" label="Domain Name" [required]="true" placeholder="example.com"></app-input>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="form-group">
+          <label class="form-label">Registrar</label>
+          <select formControlName="registrar_id" class="form-select">
+            <option [ngValue]="null">Select Registrar</option>
+            <option *ngFor="let reg of registrars" [ngValue]="reg.id">{{ reg.name }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select formControlName="category_id" class="form-select">
+            <option [ngValue]="null">Select Category</option>
+            <option *ngFor="let cat of categories" [ngValue]="cat.id">{{ cat.name }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Brand</label>
+          <select formControlName="brand_id" class="form-select">
+            <option [ngValue]="null">Select Brand</option>
+            <option *ngFor="let brand of brands" [ngValue]="brand.id">{{ brand.name }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select formControlName="status" class="form-select">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Pending">Pending</option>
+            <option value="Suspended">Suspended</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select formControlName="type" class="form-select">
+            <option value="Primary">Primary</option>
+            <option value="Subdomain">Subdomain</option>
+            <option value="Addon">Addon</option>
+          </select>
+        </div>
+        <app-input formControlName="expiry_date" label="Expiry Date" type="date"></app-input>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <app-input formControlName="ns1" label="Name Server 1"></app-input>
+        <app-input formControlName="ns2" label="Name Server 2"></app-input>
+        <app-input formControlName="ns3" label="Name Server 3"></app-input>
+        <app-input formControlName="ns4" label="Name Server 4"></app-input>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <input type="checkbox" formControlName="auto_renew" id="auto_renew" class="rounded" />
+        <label for="auto_renew" class="text-sm font-medium text-gray-700 dark:text-gray-300">Enable Auto-Renewal</label>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea formControlName="notes" rows="3" class="form-input"></textarea>
+      </div>
+
+      <div class="flex gap-3">
+        <app-button type="submit" variant="primary" [disabled]="domainForm.invalid || loading">
+          {{ loading ? 'Saving...' : (isEditMode ? 'Update Domain' : 'Create Domain') }}
+        </app-button>
+        <app-button type="button" variant="outline" (onClick)="cancel()">Cancel</app-button>
+      </div>
+    </form>
+  </app-card>
+</div>

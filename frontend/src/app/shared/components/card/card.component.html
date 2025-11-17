@@ -1,0 +1,13 @@
+<div [class]="cardClasses">
+  <div *ngIf="title" class="card-header">
+    <h3 class="card-title">{{ title }}</h3>
+  </div>
+  <div class="card-body">
+    <ng-content></ng-content>
+  </div>
+  <div *ngIf="hasFooter" class="card-footer">
+    <ng-content select="[footer]"></ng-content>
+  </div>
+</div>
+
+

@@ -1,0 +1,112 @@
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Header -->
+  <div class="mb-6">
+    <div class="flex items-center gap-3 mb-2">
+      <button
+        type="button"
+        (click)="cancel()"
+        class="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors duration-200">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+      </button>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100">
+        {{ isEditMode ? 'Edit Team' : 'Create New Team' }}
+      </h1>
+    </div>
+    <p class="ml-14 text-sm text-gray-500 dark:text-gray-400">
+      {{ isEditMode ? 'Update team information' : 'Create a new team for organizing users and access control' }}
+    </p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="flex items-center justify-center py-12">
+    <app-loading size="lg" text="Loading team..."></app-loading>
+  </div>
+
+  <!-- Form -->
+  <form *ngIf="!isLoading" [formGroup]="teamForm" (ngSubmit)="onSubmit()" class="space-y-6">
+    <!-- Team Information Card -->
+    <app-card>
+      <div class="p-6">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+          Team Information
+        </h2>
+
+        <div class="space-y-4">
+          <!-- Team Name -->
+          <app-input
+            label="Team Name"
+            type="text"
+            formControlName="name"
+            placeholder="Enter team name (e.g., Sales Team, Marketing Department)"
+            [helpText]="getErrorMessage('name')"
+            [autoFocus]="true">
+          </app-input>
+
+          <!-- Description -->
+          <app-input
+            label="Description"
+            type="textarea"
+            formControlName="description"
+            placeholder="Enter team description (optional)"
+            helpText="Brief description of the team's purpose and responsibilities">
+          </app-input>
+
+          <!-- Status -->
+          <app-select
+            label="Status"
+            formControlName="status"
+            [options]="statusOptions"
+            helpText="Only activated teams can be assigned resources and users">
+          </app-select>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Info Card -->
+    <app-card>
+      <div class="p-6 bg-blue-50 dark:bg-blue-900 rounded-lg">
+        <div class="flex gap-3">
+          <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+          </svg>
+          <div class="text-sm text-blue-700 dark:text-blue-300">
+            <p class="font-medium mb-1">Next Steps</p>
+            <p>After creating the team, you can:</p>
+            <ul class="list-disc list-inside mt-2 space-y-1">
+              <li>Add team members from the user management</li>
+              <li>Configure team authorizations (servers, networks, data lists)</li>
+              <li>Assign roles to team members</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center justify-end gap-4 pt-4">
+      <app-button
+        type="button"
+        variant="outline"
+        (click)="cancel()"
+        [disabled]="isSubmitting">
+        Cancel
+      </app-button>
+
+      <app-button
+        type="submit"
+        variant="primary"
+        [disabled]="isSubmitting || teamForm.invalid">
+        <svg *ngIf="!isSubmitting" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        <svg *ngIf="isSubmitting" class="animate-spin w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        {{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update Team' : 'Create Team') }}
+      </app-button>
+    </div>
+  </form>
+</div>

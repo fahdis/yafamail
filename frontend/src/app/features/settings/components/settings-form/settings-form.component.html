@@ -1,0 +1,215 @@
+<div class="space-y-6">
+      <!-- Modern Page Header -->
+      <div class="page-header-modern">
+        <div class="page-header-content">
+          <!-- Header Content with Icon and Text -->
+          <div class="flex items-center gap-4 mb-3">
+            <!-- Icon on the left -->
+            <div class="page-header-icon flex-shrink-0">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </div>
+
+            <!-- Title and Subtitle -->
+            <div class="flex-1">
+              <h1 class="page-header-title !mb-1">Application Settings</h1>
+              <p class="page-header-subtitle !mb-0">Configure application-wide settings</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form [formGroup]="settingsForm" (ngSubmit)="onSubmit()" class="space-y-8">
+        <!-- General Settings -->
+        <app-card>
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">General Settings</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <app-input
+              formControlName="company"
+              label="Company Name"
+              [required]="true"
+              [error]="getFieldError('company')"
+            ></app-input>
+
+            <app-input
+              formControlName="name"
+              label="Application Name"
+              [required]="true"
+              [error]="getFieldError('name')"
+            ></app-input>
+
+            <app-select
+              formControlName="pmta_version"
+              label="PowerMTA Version"
+              [options]="pmtaVersionOptions"
+            ></app-select>
+
+            <app-select
+              formControlName="new_tab_open"
+              label="Page Open Behavior"
+              [options]="tabBehaviorOptions"
+            ></app-select>
+
+            <app-select
+              formControlName="sidebar_behaviour"
+              label="Menu Behavior"
+              [options]="sidebarBehaviorOptions"
+            ></app-select>
+          </div>
+        </app-card>
+
+        <!-- Application Settings -->
+        <app-card>
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Application Settings</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-select
+              formControlName="upload_center_id"
+              label="Upload Center Server"
+              [options]="serverOptions"
+              placeholder="Select a server..."
+            ></app-select>
+
+            <app-select
+              formControlName="webmail_server_id"
+              label="WebMail Server"
+              [options]="serverOptions"
+              placeholder="Select a server..."
+            ></app-select>
+
+            <app-select
+              formControlName="suppression_timer"
+              label="Suppression Interval"
+              [options]="suppressionTimerOptions"
+            ></app-select>
+
+            <app-input
+              formControlName="tracking_enc_key"
+              label="Tracking Encryption Key (64 characters)"
+              [required]="true"
+              [error]="getFieldError('tracking_enc_key')"
+              helpText="Must be exactly 64 characters"
+              maxlength="64"
+            ></app-input>
+          </div>
+        </app-card>
+
+        <!-- Production Settings -->
+        <app-card>
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Production Settings</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <app-input
+              formControlName="optizmo_token"
+              label="Optizmo Token"
+            ></app-input>
+
+            <app-input
+              formControlName="bit_shortlinks_token"
+              label="Bitly Token"
+            ></app-input>
+
+            <app-input
+              formControlName="ssl_email"
+              label="SSL Email"
+              type="email"
+            ></app-input>
+
+            <app-input
+              formControlName="gcloud_bucket_size"
+              label="G-Cloud Bucket Size"
+              type="number"
+            ></app-input>
+
+            <app-input
+              formControlName="gcloud_object_size"
+              label="G-Cloud Object Size"
+              type="number"
+            ></app-input>
+          </div>
+        </app-card>
+
+        <!-- PMTA Settings -->
+        <app-card>
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">PowerMTA Settings</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <app-select
+              formControlName="pmta_config_type"
+              label="PMTA Config Type"
+              [options]="pmtaConfigTypeOptions"
+            ></app-select>
+
+            <app-input
+              formControlName="pmta_http_port"
+              label="PMTA HTTP Port"
+              [required]="true"
+              [error]="getFieldError('pmta_http_port')"
+            ></app-input>
+          </div>
+
+          <app-input
+            formControlName="pmta_firewall_ips_domains"
+            label="PMTA Firewall IPs/Domains"
+            type="textarea"
+            helpText="Enter one IP or domain per line"
+            rows="8"
+          ></app-input>
+        </app-card>
+
+        <!-- Templates -->
+        <app-card>
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Templates</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Default MTA Header
+              </label>
+              <textarea
+                formControlName="mta_header"
+                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-mono text-sm"
+                rows="10"
+                placeholder="MTA header template..."
+              ></textarea>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Default SMTP Header
+              </label>
+              <textarea
+                formControlName="smtp_header"
+                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-mono text-sm"
+                rows="10"
+                placeholder="SMTP header template..."
+              ></textarea>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Google Cloud Certificate
+                <a href="https://console.cloud.google.com/apis/credentials/serviceaccountkey" target="_blank" class="text-primary-600 dark:text-primary-400 text-xs ml-1">
+                  (Generate)
+                </a>
+              </label>
+              <textarea
+                formControlName="gcloud_cert"
+                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-mono text-sm"
+                rows="10"
+                placeholder="G-Cloud certificate JSON..."
+              ></textarea>
+            </div>
+          </div>
+        </app-card>
+
+        <!-- Actions -->
+        <div class="flex justify-end gap-3">
+          <app-button
+            type="submit"
+            variant="primary"
+            [disabled]="settingsForm.invalid || loading"
+          >
+            {{ loading ? 'Saving...' : 'Update Settings' }}
+          </app-button>
+        </div>
+      </form>
+    </div>

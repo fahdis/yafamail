@@ -1,0 +1,147 @@
+<aside
+  class="sidebar-glass sidebar-modern fixed left-0 top-0 h-screen transition-all duration-300 ease-out overflow-hidden"
+  [class.-translate-x-full]="!isOpen"
+  [class.translate-x-0]="isOpen"
+  [class.w-72]="isOpen"
+  [class.w-0]="!isOpen"
+>
+  <!-- Animated background gradient -->
+  <div class="absolute inset-0 bg-gradient-to-br from-primary-50/90 via-white/95 to-secondary-50/90 dark:from-gray-900/95 dark:via-gray-800/98 dark:to-gray-900/95 backdrop-blur-xl">
+    <!-- Floating accent elements -->
+    <div class="absolute top-20 right-8 w-32 h-32 bg-gradient-to-br from-primary-200/20 to-accent-200/20 rounded-full blur-2xl animate-float"></div>
+    <div class="absolute bottom-32 left-6 w-24 h-24 bg-gradient-to-tr from-secondary-200/20 to-primary-200/20 rounded-full blur-xl animate-float" style="animation-delay: 3s;"></div>
+  </div>
+
+  <div class="relative h-full flex flex-col">
+    <!-- Header with modern branding -->
+    <div class="p-6 border-b border-white/20 dark:border-gray-700/50">
+      <div class="flex items-center space-x-4">
+        <!-- Logo/Icon -->
+        <div class="w-10 h-10 bg-gradient-primary rounded-xl flex items-center justify-center shadow-glow">
+          <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+          </svg>
+        </div>
+        <!-- Title -->
+        <div>
+          <h2 class="text-xl font-display font-bold text-gradient-primary">
+        {{ title }}
+      </h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">
+            Navigation Menu
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Navigation Menu -->
+    <nav class="flex-1 px-4 py-6 overflow-y-auto scrollbar-modern">
+    <ul class="space-y-2">
+        <li *ngFor="let item of menuItems; let i = index" [style.animation-delay.ms]="i * 100">
+          <!-- Regular menu item -->
+        <a
+          *ngIf="!item.children"
+          [routerLink]="item.route"
+            routerLinkActive="menu-item-active"
+          [routerLinkActiveOptions]="{ exact: false }"
+            class="menu-item-modern group flex items-center px-4 py-3 rounded-xl transition-all duration-300 hover-lift"
+          (click)="onItemClick(item)"
+        >
+            <!-- Icon container with modern styling -->
+            <div class="icon-container-modern mr-4">
+              <app-sidebar-icon [icon]="item.icon" class="icon-modern"></app-sidebar-icon>
+            </div>
+
+            <!-- Label and badge -->
+            <span class="flex-1 text-sm font-semibold text-gray-700 dark:text-gray-200 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+              {{ item.label }}
+            </span>
+
+            <!-- Modern badge -->
+            <span *ngIf="item.badge" class="badge-modern animate-pulse">
+            {{ item.badge }}
+          </span>
+
+            <!-- Active indicator -->
+            <div class="active-indicator"></div>
+        </a>
+        
+          <!-- Parent menu item with children -->
+        <div *ngIf="item.children" class="space-y-1">
+          <button
+            type="button"
+              class="menu-item-modern group flex items-center w-full px-4 py-3 rounded-xl transition-all duration-300 hover-lift"
+              [class.expanded]="expandedItems.has(item.label)"
+            (click)="toggleSubmenu(item)"
+          >
+              <!-- Icon container -->
+              <div class="icon-container-modern mr-4">
+                <app-sidebar-icon [icon]="item.icon" class="icon-modern"></app-sidebar-icon>
+              </div>
+
+              <!-- Label -->
+              <span class="flex-1 text-left text-sm font-semibold text-gray-700 dark:text-gray-200 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                {{ item.label }}
+              </span>
+
+              <!-- Expand/collapse icon with smooth animation -->
+              <div class="expand-icon-container">
+                <svg
+                  class="w-4 h-4 text-gray-400 group-hover:text-primary-500 transition-all duration-300 transform"
+              [class.rotate-90]="expandedItems.has(item.label)"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+              </div>
+          </button>
+
+            <!-- Submenu with slide animation -->
+            <div
+            *ngIf="expandedItems.has(item.label)"
+              class="submenu-container animate-slide-in-up"
+          >
+              <ul class="ml-8 mt-2 space-y-1">
+                <li *ngFor="let child of item.children; let j = index" [style.animation-delay.ms]="j * 50">
+              <a
+                [routerLink]="child.route"
+                    routerLinkActive="submenu-item-active"
+                    class="submenu-item-modern flex items-center px-3 py-2 rounded-lg transition-all duration-200 group"
+                (click)="onItemClick(child)"
+              >
+                    <!-- Submenu icon -->
+                    <div class="w-2 h-2 bg-primary-400 dark:bg-primary-500 rounded-full mr-3 group-hover:bg-primary-600 dark:group-hover:bg-primary-400 transition-colors"></div>
+
+                    <!-- Submenu label -->
+                    <span class="text-sm text-gray-600 dark:text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-300 font-medium transition-colors">
+                      {{ child.label }}
+                    </span>
+              </a>
+            </li>
+          </ul>
+            </div>
+        </div>
+      </li>
+    </ul>
+    </nav>
+
+    <!-- Footer with user info -->
+    <div class="p-4 border-t border-white/20 dark:border-gray-700/50">
+      <div class="flex items-center space-x-3 p-3 rounded-xl bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm">
+        <div class="w-8 h-8 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-lg flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Powered by</p>
+          <p class="text-sm font-semibold text-gray-700 dark:text-gray-200 truncate">Yafamail</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+

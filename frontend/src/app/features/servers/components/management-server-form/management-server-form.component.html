@@ -1,0 +1,146 @@
+<div class="max-w-2xl">
+      <div class="page-header-modern mb-8">
+        <div class="page-header-content">
+          <div class="flex items-center gap-4">
+            <div class="page-header-icon flex-shrink-0">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="page-header-title">
+                {{ isEditMode ? 'Edit Management Server' : 'Create Management Server' }}
+              </h1>
+              <p class="page-header-subtitle">
+                {{ isEditMode ? 'Update management server configuration' : 'Add a new management server' }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <app-card>
+        <form [formGroup]="serverForm" (ngSubmit)="onSubmit()" class="space-y-6">
+          <app-input
+            formControlName="name"
+            label="Server Name"
+            [required]="true"
+            [error]="getFieldError('name')"
+            placeholder="e.g., Production Management Server 1"
+          ></app-input>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="provider_id"
+              label="Provider ID"
+              type="number"
+              [required]="true"
+              [error]="getFieldError('provider_id')"
+            ></app-input>
+
+            <app-input
+              formControlName="provider_name"
+              label="Provider Name"
+              [required]="true"
+              [error]="getFieldError('provider_name')"
+              placeholder="e.g., AWS, DigitalOcean"
+            ></app-input>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-input
+              formControlName="host_name"
+              label="Host Name"
+              placeholder="server.example.com"
+            ></app-input>
+
+            <app-input
+              formControlName="main_ip"
+              label="Main IP"
+              [required]="true"
+              [error]="getFieldError('main_ip')"
+              placeholder="192.168.1.100"
+            ></app-input>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-select
+              formControlName="ssh_login_type"
+              label="SSH Login Type"
+              [options]="sshLoginOptions"
+            ></app-select>
+
+            <app-input
+              formControlName="ssh_port"
+              label="SSH Port"
+              type="number"
+              placeholder="22"
+            ></app-input>
+          </div>
+
+          <app-input
+            formControlName="ssh_username"
+            label="SSH Username"
+            [required]="true"
+            [error]="getFieldError('ssh_username')"
+          ></app-input>
+
+          <div *ngIf="serverForm.get('ssh_login_type')?.value === 'password'">
+            <app-input
+              formControlName="ssh_password"
+              label="SSH Password"
+              type="password"
+              [required]="!isEditMode"
+              [error]="getFieldError('ssh_password')"
+              helpText="Leave blank to keep current password"
+            ></app-input>
+          </div>
+
+          <div *ngIf="serverForm.get('ssh_login_type')?.value === 'pem'">
+            <app-input
+              formControlName="ssh_pem_content"
+              label="SSH PEM Content"
+              type="textarea"
+              placeholder="Paste PEM key content"
+            ></app-input>
+
+            <app-input
+              formControlName="ssh_passphrase"
+              label="SSH Passphrase"
+              type="password"
+              placeholder="Optional passphrase"
+            ></app-input>
+          </div>
+
+          <app-input
+            formControlName="expiration_date"
+            label="Expiration Date"
+            type="date"
+          ></app-input>
+
+          <app-select
+            formControlName="status"
+            label="Status"
+            [options]="statusOptions"
+          ></app-select>
+
+          <div class="flex gap-3 pt-4">
+            <app-button
+              type="submit"
+              variant="primary"
+              [disabled]="serverForm.invalid || loading"
+            >
+              {{ loading ? 'Saving...' : (isEditMode ? 'Update Server' : 'Create Server') }}
+            </app-button>
+            <app-button
+              type="button"
+              variant="outline"
+              (onClick)="cancel()"
+            >
+              Cancel
+            </app-button>
+          </div>
+        </form>
+      </app-card>
+    </div>

@@ -1,0 +1,13 @@
+<div class="flex items-center justify-center" [ngClass]="containerClasses">
+  <div class="relative">
+    <div
+      class="animate-spin rounded-full border-b-2"
+      [ngClass]="spinnerClasses"
+    ></div>
+    <div *ngIf="showText" class="mt-4 text-center">
+      <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{{ text }}</p>
+    </div>
+  </div>
+</div>
+
+

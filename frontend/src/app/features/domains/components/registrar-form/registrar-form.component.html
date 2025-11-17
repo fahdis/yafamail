@@ -1,0 +1,34 @@
+<div class="max-w-2xl">
+  <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+    {{ isEditMode ? 'Edit Registrar' : 'Add New Registrar' }}
+  </h1>
+
+  <app-card>
+    <form [formGroup]="registrarForm" (ngSubmit)="onSubmit()" class="space-y-6">
+      <app-input formControlName="name" label="Registrar Name" [required]="true"></app-input>
+
+      <app-input formControlName="website" label="Website" type="url" placeholder="https://example.com"></app-input>
+
+      <app-input formControlName="api_endpoint" label="API Endpoint" placeholder="https://api.example.com"></app-input>
+
+      <app-input formControlName="api_key" label="API Key" type="password"></app-input>
+
+      <app-input formControlName="username" label="Username"></app-input>
+
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select formControlName="status" class="form-select">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="flex gap-3">
+        <app-button type="submit" variant="primary" [disabled]="registrarForm.invalid || loading">
+          {{ loading ? 'Saving...' : (isEditMode ? 'Update Registrar' : 'Create Registrar') }}
+        </app-button>
+        <app-button type="button" variant="outline" (onClick)="cancel()">Cancel</app-button>
+      </div>
+    </form>
+  </app-card>
+</div>

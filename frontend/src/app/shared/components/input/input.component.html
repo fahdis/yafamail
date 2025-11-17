@@ -1,0 +1,124 @@
+<!-- Floating Label Input Container -->
+<div class="floating-input-container" [class.has-error]="!!error" [class.has-focus]="hasFocus" [class.has-value]="!!value">
+  <!-- Input Wrapper with Modern Glass Effect -->
+  <div class="input-wrapper-glass relative">
+    <!-- Input Element -->
+  <input
+    *ngIf="type !== 'textarea'"
+    [id]="id"
+    [type]="type"
+      [placeholder]="floatingPlaceholder"
+    [attr.autocomplete]="autocomplete || null"
+    [attr.inputmode]="inputMode || null"
+    [attr.autofocus]="autoFocus ? '' : null"
+    [disabled]="disabled"
+    [class]="inputClasses"
+    [ngClass]="{
+      'pl-10': type === 'email' || type === 'password',
+      'pr-10': error || (!error && value && value.length > 0)
+    }"
+    [value]="value"
+    (input)="onInput($event)"
+      (focus)="onFocus()"
+    (blur)="onBlur()"
+      class="floating-input-element"
+  />
+
+    <!-- Textarea Element -->
+  <textarea
+    *ngIf="type === 'textarea'"
+    [id]="id"
+      [placeholder]="floatingPlaceholder"
+    [attr.autocomplete]="autocomplete || null"
+    [attr.inputmode]="inputMode || null"
+    [attr.autofocus]="autoFocus ? '' : null"
+    [disabled]="disabled"
+    [class]="inputClasses"
+    [ngClass]="{
+      'pr-10': error || (!error && value && value.length > 0)
+    }"
+    (input)="onInput($event)"
+      (focus)="onFocus()"
+    (blur)="onBlur()"
+    rows="4"
+      class="floating-input-element"
+  >{{ value }}</textarea>
+
+    <!-- Floating Label -->
+    <label
+      *ngIf="label"
+      [for]="id"
+      class="floating-label"
+      [class.floated]="shouldFloatLabel"
+    >
+      {{ label }}
+      <span *ngIf="required" class="required-asterisk">*</span>
+    </label>
+
+    <!-- Left Icons -->
+    <div
+      *ngIf="type === 'email'"
+      class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-400"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+      </svg>
+    </div>
+
+    <div
+      *ngIf="type === 'password'"
+      class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-400"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+      </svg>
+    </div>
+
+    <!-- Right Icons -->
+    <div
+      *ngIf="error"
+      class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-error-500"
+    >
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+      </svg>
+    </div>
+
+    <div
+      *ngIf="!error && value && value.length > 0"
+      class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-success-500"
+    >
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+      </svg>
+    </div>
+
+    <!-- Animated Border -->
+    <div class="animated-border"></div>
+  </div>
+
+  <!-- Help Text -->
+  <div *ngIf="helpText && !error" class="input-help-text">
+    <svg class="w-3 h-3 mr-1 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+    </svg>
+    {{ helpText }}
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="input-error-message">
+    <svg class="w-4 h-4 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+    </svg>
+    {{ error }}
+  </div>
+
+  <!-- Character Counter for Textarea -->
+  <div *ngIf="type === 'textarea' && showCounter" class="input-character-counter">
+    <span [class.error]="value && value.length > maxLength">{{ value.length || 0 }}</span>
+    <span>/</span>
+    <span>{{ maxLength }}</span>
+  </div>
+</div>
+
+
